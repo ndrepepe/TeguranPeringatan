@@ -51,17 +51,17 @@ export default function Index() {
         body: { letterId: letter.id, format },
       });
 
-      console.log("Supabase Function Response:", response);
+      console.log("Supabase Function Raw Response:", response);
 
       if (response.error) {
-        console.error("Error from Supabase Function invocation:", response.error);
+        console.error("Error from Supabase Function invocation (response.error):", response.error);
         throw new Error(response.error.message);
       }
 
       const { data, error: invokeError } = response;
 
       if (invokeError) {
-        console.error("Error from Supabase Function data:", invokeError);
+        console.error("Error from Supabase Function data (invokeError):", invokeError);
         throw new Error(invokeError.message);
       }
 
@@ -89,7 +89,7 @@ export default function Index() {
         toast.error(`Gagal membuat dokumen ${format.toUpperCase()}: ${data?.message || 'Unknown error'}`);
       }
     } catch (error) {
-      console.error("Error generating document:", error);
+      console.error("Error generating document (catch block):", error);
       let errorMessage = "Terjadi kesalahan yang tidak diketahui saat membuat dokumen.";
       if (error instanceof Error) {
         errorMessage = `Terjadi kesalahan saat membuat dokumen ${format.toUpperCase()}: ${error.message}`;

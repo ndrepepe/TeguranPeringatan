@@ -28,6 +28,7 @@ serve(async (req) => {
   }
 
   try {
+    // Initialize Supabase client for the Edge Function
     const supabaseClient = createClient(
       // @ts-ignore
       Deno.env.get('SUPABASE_URL') ?? '',
