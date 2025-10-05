@@ -7,16 +7,48 @@ import { LetterTable } from "@/components/LetterTable";
 import { DownloadTemplateButton } from "@/components/DownloadTemplateButton";
 import { BulkUploadForm } from "@/components/BulkUploadForm";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client"; // Import Supabase client
 
 export default function IndexPage() {
   const [letters, setLetters] = React.useState<Letter[]>([]);
+  const [loading, setLoading] = React.useState(true);
 
-  const handleAddLetter = (newLetter: Letter) => {
-    setLetters((prevLetters) => [...prevLetters, newLetter]);
+  React.useEffect(() => {
+    fetchLetters();
+  }, []);
+
+  const fetchLetters = async () => {
+    setLoading(true);
+    const { data, error } = await supabase.from("letters").select("*");
+    if (error) {
+      console.error("Error fetching letters:", error);
+      toast.error("Gagal memuat surat dari database.");
+    } else {
+      setLetters(data || []);
+    }
+    setLoading(false);
   };
 
-  const handleAddLetters = (newLetters: Letter[]) => {
-    setLetters((prevLetters) => [...prevLetters, ...newLetters]);
+  const handleAddLetter = async (newLetter: Letter) => {
+    const { data, error } = await supabase.from("letters").insert([newLetter]).select();
+    if (error) {
+      console.error("Error adding letter:", error);
+      toast.error("Gagal menambahkan surat ke database.");
+    } else if (data && data.length > 0) {
+      setLetters((prevLetters) => [...prevLetters, data[0]]);
+      toast.success("Surat berhasil ditambahkan!");
+    }
+  };
+
+  const handleAddLetters = async (newLetters: Letter[]) => {
+    const { data, error } = await supabase.from("letters").insert(newLetters).select();
+    if (error) {
+      console.error("Error adding bulk letters:", error);
+      toast.error("Gagal menambahkan beberapa surat ke database.");
+    } else if (data && data.length > 0) {
+      setLetters((prevLetters) => [...prevLetters, ...data]);
+      toast.success(`${data.length} surat berhasil ditambahkan dari Excel.`);
+    }
   };
 
   const handleGeneratePdf = (letter: Letter) => {
@@ -44,7 +76,11 @@ export default function IndexPage() {
 
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
         <h2 className="text-2xl font-semibold mb-4">Daftar Surat</h2>
-        <LetterTable letters={letters} onGeneratePdf={handleGeneratePdf} />
+        {loading ? (
+          <p className="text-center">Memuat surat...</p>
+        ) : (
+          <LetterTable letters={letters} onGeneratePdf={handleGeneratePdf} />
+        )}
       </div>
     </div>
   );
