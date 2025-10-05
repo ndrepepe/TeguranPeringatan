@@ -14,7 +14,6 @@ export enum LetterType {
 export enum LetterLevel {
   REPRIMAND_1 = "Teguran I",
   REPRIMAND_2 = "Teguran II",
-  REPRIMAND_3 = "Teguran III",
   WARNING_1 = "Peringatan I",
   WARNING_2 = "Peringatan II",
   WARNING_3 = "Peringatan III",

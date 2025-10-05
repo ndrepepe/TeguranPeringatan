@@ -36,7 +36,6 @@ export function toLetterLevel(str: string): LetterLevel | undefined {
   const normalizedStr = str.toLowerCase();
   if (normalizedStr === "teguran i") return LetterLevel.REPRIMAND_1;
   if (normalizedStr === "teguran ii") return LetterLevel.REPRIMAND_2;
-  if (normalizedStr === "teguran iii") return LetterLevel.REPRIMAND_3;
   if (normalizedStr === "peringatan i") return LetterLevel.WARNING_1;
   if (normalizedStr === "peringatan ii") return LetterLevel.WARNING_2;
   if (normalizedStr === "peringatan iii") return LetterLevel.WARNING_3;

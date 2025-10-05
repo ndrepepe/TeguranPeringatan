@@ -87,7 +87,7 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
 
   const getLevelOptions = () => {
     if (letterType === LetterType.REPRIMAND) {
-      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2, LetterLevel.REPRIMAND_3];
+      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
     }
     if (letterType === LetterType.WARNING) {
       return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
