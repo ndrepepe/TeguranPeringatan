@@ -9,11 +9,14 @@ import { BulkUploadForm } from "@/components/BulkUploadForm";
 import { toast } from "sonner";
 import { useSupabase } from "@/integrations/supabase/supabaseContext";
 import { camelToSnakeCase, snakeToCamelCase } from "@/lib/utils";
+import { LetterPreviewDialog } from "@/components/LetterPreviewDialog"; // Import the new dialog component
 
 export default function IndexPage() {
   const { supabase } = useSupabase();
   const [letters, setLetters] = React.useState<Letter[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [isPreviewDialogOpen, setIsPreviewDialogOpen] = React.useState(false);
+  const [selectedLetterForPreview, setSelectedLetterForPreview] = React.useState<Letter | null>(null);
 
   React.useEffect(() => {
     fetchLetters();
@@ -58,8 +61,21 @@ export default function IndexPage() {
   };
 
   const handleGeneratePdf = (letter: Letter) => {
+    setSelectedLetterForPreview(letter);
+    setIsPreviewDialogOpen(true);
+  };
+
+  const handleClosePreviewDialog = () => {
+    setIsPreviewDialogOpen(false);
+    setSelectedLetterForPreview(null);
+  };
+
+  // Placeholder for actual PDF download logic
+  const handleDownloadPdf = (letter: Letter) => {
+    console.log("Downloading PDF for:", letter);
+    // In a real application, you would generate and download the PDF here.
+    // This might involve a server-side function or a client-side library like jsPDF.
     toast.info(`Membangkitkan PDF untuk surat Nomer: ${letter.letterNumber}`);
-    console.log("Generate PDF for:", letter);
   };
 
   return (
@@ -87,6 +103,13 @@ export default function IndexPage() {
           <LetterTable letters={letters} onGeneratePdf={handleGeneratePdf} />
         )}
       </div>
+
+      <LetterPreviewDialog
+        letter={selectedLetterForPreview}
+        isOpen={isPreviewDialogOpen}
+        onClose={handleClosePreviewDialog}
+        onDownloadPdf={handleDownloadPdf}
+      />
     </div>
   );
 }
