@@ -1,61 +1,25 @@
 "use client";
 
 import { TemplateEditor } from "@/components/TemplateEditor";
-import { LetterType } from "@/types/letter"; // Import LetterType enum
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { LetterType } from "@/types/letter";
 
-export default function Settings() {
-  const [templates, setTemplates] = useState<{ letter_type: LetterType; template_html: string }[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchTemplates();
-  }, []);
-
-  const fetchTemplates = async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("letter_templates")
-      .select("letter_type, template_html");
-
-    if (error) {
-      toast.error(`Gagal memuat template: ${error.message}`);
-    } else {
-      setTemplates(data || []);
-    }
-    setLoading(false);
-  };
-
+export default function SettingsPage() {
   return (
     <div className="container mx-auto p-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Pengaturan Template Surat</CardTitle>
-          <CardDescription>Kelola template HTML untuk berbagai jenis surat.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {loading ? (
-            <p>Memuat template...</p>
-          ) : (
-            Object.values(LetterType).map((type) => {
-              const existingTemplate = templates.find(t => t.letter_type === type);
-              return (
-                <div key={type} className="border p-4 rounded-md">
-                  <h3 className="text-lg font-semibold mb-2">{type}</h3>
-                  <TemplateEditor
-                    initialLetterType={type}
-                    initialTemplateHtml={existingTemplate?.template_html}
-                    onSave={fetchTemplates}
-                  />
-                </div>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
+      <h1 className="text-2xl font-bold mb-4">Pengaturan Template Surat</h1>
+      <p className="mb-6 text-muted-foreground">
+        Ubah template di bawah ini untuk menyesuaikan format PDF yang dihasilkan. Gunakan placeholder yang tersedia untuk memasukkan data dinamis.
+      </p>
+      <div className="space-y-8">
+        <TemplateEditor
+          title="Template Surat Peringatan"
+          letterType={LetterType.WARNING}
+        />
+        <TemplateEditor
+          title="Template Surat Teguran"
+          letterType={LetterType.REPRIMAND}
+        />
+      </div>
     </div>
   );
 }

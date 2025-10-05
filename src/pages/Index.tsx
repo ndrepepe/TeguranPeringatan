@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Letter } from "@/types/letter";
+import { Letter } from "@/types/letter"; // Assuming you have a Letter type defined
 
 export default function Index() {
   const [letters, setLetters] = useState<Letter[]>([]);
@@ -35,28 +35,7 @@ export default function Index() {
     if (error) {
       toast.error(`Gagal memuat surat: ${error.message}`);
     } else {
-      // Transform snake_case data from Supabase to camelCase for the frontend
-      const transformedData: Letter[] = data.map((item: any) => ({
-        id: item.id,
-        letterNumber: item.letter_number,
-        employeeName: item.employee_name,
-        employeeId: item.employee_id,
-        position: item.position,
-        department: item.department,
-        letterType: item.letter_type,
-        level: item.level,
-        reason: item.reason,
-        dateIssued: item.date_issued,
-        validityPeriod: item.validity_period,
-        endDate: item.end_date,
-        createdAt: item.created_at,
-        basis: item.basis,
-        considerations: item.considerations,
-        superiorName: item.superior_name,
-        superiorPosition: item.superior_position,
-        location: item.location,
-      }));
-      setLetters(transformedData || []);
+      setLetters(data || []);
     }
     setLoading(false);
   };
@@ -81,9 +60,10 @@ export default function Index() {
       if (data && data.success) {
         toast.success(`Dokumen ${format.toUpperCase()} berhasil dibuat!`);
         
+        // Trigger download
         const link = document.createElement('a');
         link.href = data.fileUrl;
-        link.setAttribute('download', `${letterNumber}.${format}`);
+        link.setAttribute('download', `${letterNumber}.${format}`); // Suggest filename
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
