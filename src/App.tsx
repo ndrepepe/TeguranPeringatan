@@ -8,33 +8,31 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import { SessionContextProvider, useSupabase } from "./integrations/supabase/supabaseContext";
 import React from "react";
-import ProtectedContentWrapper from "./components/ProtectedContentWrapper"; // Import komponen baru
+import ProtectedContentWrapper from "./components/ProtectedContentWrapper";
 
 const queryClient = new QueryClient();
 
 // Komponen App utama
 const App = () => (
-  <>
+  <div> {/* Mengganti fragment dengan div */}
     <Toaster />
     <Sonner />
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <BrowserRouter>
           <SessionContextProvider>
-            <AuthRoutes /> {/* Memisahkan logika rute yang membutuhkan auth */}
+            <AuthRoutes />
           </SessionContextProvider>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
-  </>
+  </div>
 );
 
 // Komponen untuk menangani rute yang membutuhkan autentikasi
 const AuthRoutes = () => {
-  const { loading } = useSupabase(); // Hanya perlu loading di sini, logika sesi ada di wrapper
+  const { loading } = useSupabase();
 
-  // SessionContextProvider sudah menangani loading awal, jadi AuthRoutes hanya akan dirender
-  // setelah loading selesai. Namun, tetap ada pemeriksaan di sini untuk kejelasan.
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Memuat rute...</div>;
   }
@@ -42,7 +40,6 @@ const AuthRoutes = () => {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      {/* Rute utama yang dilindungi menggunakan wrapper baru */}
       <Route path="/" element={<ProtectedContentWrapper />} />
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
       <Route path="*" element={<NotFound />} />
