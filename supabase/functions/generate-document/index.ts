@@ -5,7 +5,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 // @ts-ignore
 import { format, parseISO } from "https://esm.sh/date-fns@2.30.0";
 // @ts-ignore
-import { id } from "https://esm.sh/date-fns@2.30.0/locale/id";
+import id from "https://esm.sh/date-fns@2.30.0/locale/id"; // Perbaikan: Mengubah dari named import menjadi default import
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
