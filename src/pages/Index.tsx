@@ -169,11 +169,9 @@ const Index = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end items-center">
-        <div className="flex gap-2">
-          <AddLetterDialog onLetterAdded={handleAddLetter} />
-          <ImportExport onLettersImported={fetchLetters} />
-        </div>
+      <div className="flex justify-end items-start gap-2">
+        <AddLetterDialog onLetterAdded={handleAddLetter} />
+        <ImportExport onLettersImported={fetchLetters} />
       </div>
 
       <Card>
