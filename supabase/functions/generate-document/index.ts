@@ -22,9 +22,13 @@ const formatDate = (dateString: string) => {
   }
 };
 
+// Variabel dummy untuk memaksa re-deployment yang lebih menyeluruh
+const DEPLOYMENT_VERSION = "1.2"; 
+
 serve(async (req) => {
-  console.log("Edge Function 'generate-document' received a request."); // Log untuk debugging dan memicu re-deployment
+  console.log(`Edge Function 'generate-document' received a request. Version: ${DEPLOYMENT_VERSION}`);
   if (req.method === 'OPTIONS') {
+    console.log("Handling OPTIONS preflight request.");
     return new Response(null, { headers: corsHeaders });
   }
 
