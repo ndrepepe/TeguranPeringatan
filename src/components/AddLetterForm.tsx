@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -69,6 +70,22 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
       location: "",
     },
   });
+
+  const letterType = form.watch("letterType");
+
+  useEffect(() => {
+    form.resetField("level", { defaultValue: undefined });
+  }, [letterType, form]);
+
+  const getLevelOptions = () => {
+    if (letterType === LetterType.REPRIMAND) {
+      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
+    }
+    if (letterType === LetterType.WARNING) {
+      return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
+    }
+    return [];
+  };
 
   async function onSubmit(values: FormValues) {
     const snakeCaseValues = camelToSnakeCase(values);
@@ -227,14 +244,18 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Tingkatan</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={!letterType}
+                  >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Pilih tingkatan" />
+                        <SelectValue placeholder={!letterType ? "Pilih jenis surat dulu" : "Pilih tingkatan"} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {Object.values(LetterLevel).map((level) => (
+                      {getLevelOptions().map((level) => (
                         <SelectItem key={level} value={level}>{level}</SelectItem>
                       ))}
                     </SelectContent>
