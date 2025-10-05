@@ -40,7 +40,7 @@ export interface Letter {
   dateIssued: string;
   validityPeriod: ValidityPeriod;
   endDate: string;
-  created_at?: string;
+  createdAt?: string;
   basis?: string;
   considerations?: string;
   superiorName?: string;

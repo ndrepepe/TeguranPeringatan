@@ -19,6 +19,7 @@ import { Download } from "lucide-react";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { toast } from "sonner";
+import { snakeToCamelCase } from "@/lib/utils";
 
 export default function IndexPage() {
   const { supabase } = useSupabase();
@@ -43,7 +44,8 @@ export default function IndexPage() {
       console.error("Error fetching letters:", error);
       toast.error("Gagal memuat data surat.");
     } else if (data) {
-      setLetters(data);
+      const camelCaseData = data.map((letter) => snakeToCamelCase<Letter>(letter));
+      setLetters(camelCaseData);
     }
     setLoading(false);
   };
@@ -51,8 +53,8 @@ export default function IndexPage() {
   const filteredLetters = useMemo(() => {
     return letters.filter((letter) => {
       const matchesSearch =
-        letter.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        letter.letterNumber.toLowerCase().includes(searchTerm.toLowerCase());
+        (letter.employeeName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (letter.letterNumber || "").toLowerCase().includes(searchTerm.toLowerCase());
       const matchesDept =
         departmentFilter === "all" || letter.department === departmentFilter;
       const matchesType =
@@ -90,7 +92,7 @@ export default function IndexPage() {
       "Tanggal Dikeluarkan": letter.dateIssued,
       "Masa Berlaku": letter.validityPeriod,
       "Tanggal Selesai": letter.endDate,
-      "Dibuat Pada": letter.created_at ? new Date(letter.created_at).toLocaleDateString("id-ID") : "",
+      "Dibuat Pada": letter.createdAt ? new Date(letter.createdAt).toLocaleDateString("id-ID") : "",
       Dasar: letter.basis || "",
       Pertimbangan: letter.considerations || "",
       "Nama Atasan": letter.superiorName || "",
