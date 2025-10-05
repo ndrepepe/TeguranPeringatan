@@ -46,9 +46,9 @@ export const generatePdfFromTemplate = (letter: Letter, templateHtml: string) =>
   const opt = {
     margin: 1,
     filename: `Surat_${letter.letterType}_${letter.employeeName}.pdf`,
-    image: { type: "jpeg", quality: 0.98 },
+    image: { type: "jpeg" as "jpeg", quality: 0.98 },
     html2canvas: { scale: 2 },
-    jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+    jsPDF: { unit: "in", format: "letter", orientation: "portrait" as "portrait" },
   };
 
   html2pdf().from(element).set(opt).save();
