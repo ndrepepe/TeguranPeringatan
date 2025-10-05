@@ -67,16 +67,16 @@ export default function Index() {
   }, []);
 
   const fetchLetters = async () => {
-    const { data, error } = await supabase
+    const { data, error, count } = await supabase
       .from("letters")
-      .select("*")
+      .select("*", { count: 'exact' })
       .order("created_at", { ascending: false });
 
     if (error) {
       toast.error("Gagal memuat data surat: " + error.message);
       setLetters([]);
     } else {
-      // Ensure data is not null before mapping
+      toast.info(`Database mengembalikan ${count || 0} surat.`);
       setLetters(data ? data.map(fromSupabase) : []);
     }
   };
