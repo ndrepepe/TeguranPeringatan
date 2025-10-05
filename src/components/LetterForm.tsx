@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Letter, LetterType, LetterLevel, ValidityPeriod, Department } from "@/types/letter";
 import { toast } from "sonner";
-import { addMonths, parseISO, format } from "date-fns";
+import { calculateEndDate } from "@/utils/letterUtils"; // Import from utils
 
 const formSchema = z.object({
   letterNumber: z.string().min(1, {
@@ -108,29 +108,6 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2, LetterLevel.REPRIMAND_3];
     }
     return [];
-  };
-
-  const calculateEndDate = (dateIssued: string, period: ValidityPeriod): string => {
-    const startDate = parseISO(dateIssued);
-    let monthsToAdd = 0;
-    switch (period) {
-      case ValidityPeriod.ONE_MONTH:
-        monthsToAdd = 1;
-        break;
-      case ValidityPeriod.THREE_MONTHS:
-        monthsToAdd = 3;
-        break;
-      case ValidityPeriod.SIX_MONTHS:
-        monthsToAdd = 6;
-        break;
-      case ValidityPeriod.ONE_YEAR:
-        monthsToAdd = 12;
-        break;
-      default:
-        monthsToAdd = 0;
-    }
-    const endDate = addMonths(startDate, monthsToAdd);
-    return format(endDate, 'yyyy-MM-dd');
   };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
