@@ -21,33 +21,43 @@ export function LetterTable({ letters, onGeneratePdf }: LetterTableProps) {
       <Table>
         <TableHeader>
           <TableRow>
+            <TableHead>Nomer Surat</TableHead>
             <TableHead>Nama Karyawan</TableHead>
             <TableHead>ID Karyawan</TableHead>
+            <TableHead>Jabatan</TableHead>
+            <TableHead>Departemen</TableHead>
             <TableHead>Jenis Surat</TableHead>
+            <TableHead>Tingkatan</TableHead>
             <TableHead>Alasan</TableHead>
             <TableHead>Tanggal</TableHead>
+            <TableHead>Masa Berlaku</TableHead>
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {letters.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} className="h-24 text-center">
+              <TableCell colSpan={11} className="h-24 text-center">
                 Belum ada surat yang dicatat.
               </TableCell>
             </TableRow>
           ) : (
             letters.map((letter) => (
               <TableRow key={letter.id}>
+                <TableCell>{letter.letterNumber}</TableCell>
                 <TableCell className="font-medium">
                   {letter.employeeName}
                 </TableCell>
                 <TableCell>{letter.employeeId}</TableCell>
+                <TableCell>{letter.position}</TableCell>
+                <TableCell>{letter.department}</TableCell>
                 <TableCell>{letter.letterType}</TableCell>
+                <TableCell>{letter.level}</TableCell>
                 <TableCell className="max-w-xs truncate">
                   {letter.reason}
                 </TableCell>
                 <TableCell>{letter.dateIssued}</TableCell>
+                <TableCell>{letter.validityPeriod}</TableCell>
                 <TableCell className="text-right">
                   <Button
                     variant="outline"
