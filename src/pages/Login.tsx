@@ -3,22 +3,22 @@
 import React, { useEffect } from 'react';
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom'; // Import Navigate
 import { useSupabase } from '@/integrations/supabase/supabaseContext';
 
 const Login = () => {
   const { supabase, session } = useSupabase();
-  const navigate = useNavigate();
+  // const navigate = useNavigate(); // Tidak lagi diperlukan untuk pengalihan langsung
 
-  useEffect(() => {
-    if (session) {
-      navigate('/'); // Redirect ke home jika sudah login
-    }
-  }, [session, navigate]);
+  // useEffect(() => {
+  //   if (session) {
+  //     navigate('/'); // Redirect ke home jika sudah login
+  //   }
+  // }, [session, navigate]);
 
   if (session) {
-    // Return a placeholder while redirecting
-    return <div className="flex items-center justify-center min-h-screen">Mengalihkan...</div>;
+    // Jika sesi ada, segera alihkan ke home
+    return <Navigate to="/" replace />;
   }
 
   return (
