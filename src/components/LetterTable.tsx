@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Letter } from "@/types/letter";
-import { generateLetterContent } from "@/utils/letterContentGenerator";
 import {
   Dialog,
   DialogContent,
@@ -35,43 +34,35 @@ export function LetterTable({ letters, onDeleteLetter, onGeneratePdf }: LetterTa
       <Table>
         <TableHeader>
           <TableRow>
+            <TableHead>Nomer Surat</TableHead>
             <TableHead>Nama Karyawan</TableHead>
-            <TableHead>Jenis Surat</TableHead>
-            <TableHead>Tingkatan</TableHead>
+            <TableHead>Jenis & Tingkatan</TableHead>
+            <TableHead>Departemen</TableHead>
             <TableHead>Tanggal Dikeluarkan</TableHead>
+            <TableHead>Tanggal Selesai</TableHead>
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {letters.map((letter) => (
             <TableRow key={letter.id}>
+              <TableCell className="font-mono text-xs">{letter.letterNumber}</TableCell>
               <TableCell className="font-medium">{letter.employeeName}</TableCell>
               <TableCell>
-                <Badge variant={letter.letterType === "Peringatan" ? "destructive" : "secondary"}>
-                  {letter.letterType}
-                </Badge>
+                <div className="flex flex-col gap-1">
+                  <Badge
+                    variant={letter.letterType === "Peringatan" ? "destructive" : "secondary"}
+                    className="w-fit"
+                  >
+                    {letter.letterType}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">{letter.level}</span>
+                </div>
               </TableCell>
-              <TableCell>{letter.level}</TableCell>
+              <TableCell>{letter.department}</TableCell>
               <TableCell>{letter.dateIssued}</TableCell>
+              <TableCell>{letter.endDate}</TableCell>
               <TableCell className="text-right space-x-2">
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      Pratinjau
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[600px]">
-                    <DialogHeader>
-                      <DialogTitle>Pratinjau Surat</DialogTitle>
-                      <DialogDescription>
-                        Ini adalah pratinjau teks dari surat yang akan dibuat.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <pre className="mt-4 whitespace-pre-wrap text-sm bg-gray-100 p-4 rounded-md">
-                      {generateLetterContent(letter)}
-                    </pre>
-                  </DialogContent>
-                </Dialog>
                 <Button
                   variant="outline"
                   size="sm"
