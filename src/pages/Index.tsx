@@ -40,8 +40,8 @@ export default function Index() {
     setLoading(false);
   };
 
-  const handleGenerateDocument = async (letterId: string, format: 'word' | 'pdf') => {
-    toast.info(`Mulai membuat dokumen ${format.toUpperCase()} untuk surat ${letterId}...`);
+  const handleGenerateDocument = async (letterId: string, format: 'word' | 'pdf', letterNumber: string) => {
+    toast.info(`Mulai membuat dokumen ${format.toUpperCase()} untuk surat ${letterNumber}...`);
     try {
       const response = await supabase.functions.invoke('generate-document', {
         body: { letterId, format },
@@ -59,8 +59,15 @@ export default function Index() {
 
       if (data && data.success) {
         toast.success(`Dokumen ${format.toUpperCase()} berhasil dibuat!`);
-        // In a real scenario, you would redirect to data.fileUrl or trigger a download
-        window.open(data.fileUrl, '_blank');
+        
+        // Trigger download
+        const link = document.createElement('a');
+        link.href = data.fileUrl;
+        link.setAttribute('download', `${letterNumber}.${format}`); // Suggest filename
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
       } else {
         toast.error(`Gagal membuat dokumen ${format.toUpperCase()}: ${data?.message || 'Unknown error'}`);
       }
@@ -119,16 +126,16 @@ export default function Index() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleGenerateDocument(letter.id, 'word')}
+                          onClick={() => handleGenerateDocument(letter.id, 'word', letter.letterNumber)}
                         >
-                          Generate Word
+                          Download Word
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleGenerateDocument(letter.id, 'pdf')}
+                          onClick={() => handleGenerateDocument(letter.id, 'pdf', letter.letterNumber)}
                         >
-                          Generate PDF
+                          Download PDF
                         </Button>
                       </TableCell>
                     </TableRow>
