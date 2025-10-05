@@ -90,7 +90,15 @@ export default function Index() {
       }
     } catch (error) {
       console.error("Error generating document:", error);
-      toast.error(`Terjadi kesalahan saat membuat dokumen ${format.toUpperCase()}.`);
+      let errorMessage = "Terjadi kesalahan yang tidak diketahui saat membuat dokumen.";
+      if (error instanceof Error) {
+        errorMessage = `Terjadi kesalahan saat membuat dokumen ${format.toUpperCase()}: ${error.message}`;
+      } else if (typeof error === 'string') {
+        errorMessage = `Terjadi kesalahan saat membuat dokumen ${format.toUpperCase()}: ${error}`;
+      } else if (error && typeof error === 'object' && 'message' in error && typeof (error as any).message === 'string') {
+        errorMessage = `Terjadi kesalahan saat membuat dokumen ${format.toUpperCase()}: ${(error as any).message}`;
+      }
+      toast.error(errorMessage);
     }
   };
 

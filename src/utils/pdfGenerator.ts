@@ -57,7 +57,15 @@ export const generatePdfFromTemplate = (letter: Letter, templateHtml: string) =>
     html2pdf().from(element).set(opt).save();
   } catch (error) {
     console.error("Error generating PDF:", error);
-    toast.error(`Gagal membuat PDF: ${error instanceof Error ? error.message : String(error)}`);
+    let errorMessage = "Terjadi kesalahan yang tidak diketahui saat membuat PDF.";
+    if (error instanceof Error) {
+      errorMessage = `Gagal membuat PDF: ${error.message}`;
+    } else if (typeof error === 'string') {
+      errorMessage = `Gagal membuat PDF: ${error}`;
+    } else if (error && typeof error === 'object' && 'message' in error && typeof (error as any).message === 'string') {
+      errorMessage = `Gagal membuat PDF: ${(error as any).message}`;
+    }
+    toast.error(errorMessage);
     throw error; // Re-throw to be caught by handleGenerateDocument
   }
 };
