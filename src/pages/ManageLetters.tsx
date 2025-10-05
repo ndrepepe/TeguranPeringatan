@@ -4,16 +4,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { AddLetterForm } from "@/components/AddLetterForm";
 import { ImportExport } from "@/components/ImportExport";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation"; // Menggunakan next/navigation untuk useRouter
+import { useNavigate } from "react-router-dom"; // Menggunakan useNavigate dari react-router-dom
 
 export default function ManageLetters() {
-  const router = useRouter();
+  const navigate = useNavigate(); // Menggunakan useNavigate
 
   const handleSuccess = () => {
     toast.success("Operasi berhasil!");
     // Opsional: refresh halaman atau navigasi setelah operasi berhasil
-    // router.refresh(); // Untuk Next.js App Router
-    // Atau panggil fetchLetters di Index.tsx jika ManageLetters adalah bagian dari halaman Index
+    // navigate('/'); // Contoh navigasi ke halaman utama
   };
 
   return (
