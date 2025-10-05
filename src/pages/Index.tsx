@@ -15,6 +15,48 @@ export interface LetterTemplates {
   [LetterType.REPRIMAND]: string;
 }
 
+// Helper function to convert snake_case from DB to camelCase for UI
+const fromSupabase = (letter: any): Letter => ({
+  id: letter.id,
+  letterNumber: letter.letter_number,
+  employeeName: letter.employee_name,
+  employeeId: letter.employee_id,
+  position: letter.position,
+  department: letter.department,
+  letterType: letter.letter_type,
+  level: letter.level,
+  reason: letter.reason,
+  dateIssued: letter.date_issued,
+  validityPeriod: letter.validity_period,
+  endDate: letter.end_date,
+  basis: letter.basis,
+  considerations: letter.considerations,
+  superiorName: letter.superior_name,
+  superiorPosition: letter.superior_position,
+  location: letter.location,
+});
+
+// Helper function to convert camelCase from UI to snake_case for DB
+const toSupabase = (letter: Letter) => ({
+  letter_number: letter.letterNumber,
+  employee_name: letter.employeeName,
+  employee_id: letter.employeeId,
+  position: letter.position,
+  department: letter.department,
+  letter_type: letter.letterType,
+  level: letter.level,
+  reason: letter.reason,
+  date_issued: letter.dateIssued,
+  validity_period: letter.validityPeriod,
+  end_date: letter.endDate,
+  basis: letter.basis,
+  considerations: letter.considerations,
+  superior_name: letter.superiorName,
+  superior_position: letter.superiorPosition,
+  location: letter.location,
+});
+
+
 export default function Index() {
   const [letters, setLetters] = useState<Letter[]>([]);
   const [templates, setTemplates] = useState<LetterTemplates | null>(null);
@@ -29,7 +71,7 @@ export default function Index() {
     if (error) {
       toast.error("Gagal memuat data surat: " + error.message);
     } else {
-      setLetters(data as Letter[]);
+      setLetters(data.map(fromSupabase));
     }
   };
 
@@ -47,11 +89,11 @@ export default function Index() {
   };
 
   const handleAddLetter = async (letter: Letter) => {
-    const { data, error } = await supabase.from("letters").insert([letter]).select();
+    const { data, error } = await supabase.from("letters").insert([toSupabase(letter)]).select().single();
     if (error) {
       toast.error("Gagal menambahkan surat: " + error.message);
     } else if (data) {
-      setLetters([data[0] as Letter, ...letters]);
+      setLetters([fromSupabase(data), ...letters]);
       toast.success("Surat berhasil ditambahkan!");
     }
   };
