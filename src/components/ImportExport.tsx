@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { camelToSnakeCase } from '@/lib/utils';
 
 interface ImportExportProps {
-  onImportSuccess: () => void;
+  onImportSuccess: () => void; // Memastikan prop ini ada
 }
 
 // --- Komponen internal untuk logika unggah ---
@@ -99,12 +99,12 @@ const DownloadTemplate = () => {
         "Nama Karyawan": "Ruth Eliana",
         "ID Karyawan": "2023080",
         "Jabatan": "Staf Marketing",
-        "Departemen": Department.Marketing, // Diperbarui
-        "Jenis Surat": LetterType.Warning, // Diperbarui
-        "Tingkatan": LetterLevel.Warning1, // Diperbarui
+        "Departemen": Department.Marketing,
+        "Jenis Surat": LetterType.Warning,
+        "Tingkatan": LetterLevel.Warning1,
         "Alasan": "Tidak masuk kerja tanpa keterangan pada tanggal 15 Januari 2024.",
         "Tanggal Dikeluarkan": "2024-01-16",
-        "Masa Berlaku": ValidityPeriod.SixMonths, // Diperbarui
+        "Masa Berlaku": ValidityPeriod.SixMonths,
         "Tanggal Selesai": "2024-07-16",
         "Dasar": "Peraturan Perusahaan Pasal 10 Ayat 2 mengenai Kewajiban dan Tata Tertib Karyawan.",
         "Menimbang dan Mengingat": "",
@@ -117,12 +117,12 @@ const DownloadTemplate = () => {
         "Nama Karyawan": "Siti Aminah",
         "ID Karyawan": "EMP002",
         "Jabatan": "Marketing Executive",
-        "Departemen": Department.Marketing, // Diperbarui
-        "Jenis Surat": LetterType.Reprimand, // Diperbarui
-        "Tingkatan": LetterLevel.Reprimand1, // Diperbarui
+        "Departemen": Department.Marketing,
+        "Jenis Surat": LetterType.Reprimand,
+        "Tingkatan": LetterLevel.Reprimand1,
         "Alasan": "Tidak mencapai target penjualan selama dua kuartal berturut-turut.",
         "Tanggal Dikeluarkan": "2023-11-15",
-        "Masa Berlaku": ValidityPeriod.OneMonth, // Diperbarui
+        "Masa Berlaku": ValidityPeriod.OneMonth,
         "Tanggal Selesai": "2023-12-15",
         "Dasar": "",
         "Menimbang dan Mengingat": "",

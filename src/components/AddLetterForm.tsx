@@ -50,7 +50,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface AddLetterFormProps {
-  onSave: () => void;
+  onSave: () => void; // Memastikan prop ini ada
 }
 
 export function AddLetterForm({ onSave }: AddLetterFormProps) {
@@ -79,10 +79,10 @@ export function AddLetterForm({ onSave }: AddLetterFormProps) {
   useEffect(() => {
     form.resetField("level", { defaultValue: undefined });
 
-    if (letterType === LetterType.Reprimand) { // Diperbarui
-      form.setValue("validityPeriod", ValidityPeriod.ThreeMonths); // Diperbarui
-    } else if (letterType === LetterType.Warning) { // Diperbarui
-      form.setValue("validityPeriod", ValidityPeriod.SixMonths); // Diperbarui
+    if (letterType === LetterType.Reprimand) {
+      form.setValue("validityPeriod", ValidityPeriod.ThreeMonths);
+    } else if (letterType === LetterType.Warning) {
+      form.setValue("validityPeriod", ValidityPeriod.SixMonths);
     } else {
       form.resetField("validityPeriod", { defaultValue: undefined });
     }
@@ -98,11 +98,11 @@ export function AddLetterForm({ onSave }: AddLetterFormProps) {
   }, [dateIssued, validityPeriod, form]);
 
   const getLevelOptions = () => {
-    if (letterType === LetterType.Reprimand) { // Diperbarui
-      return [LetterLevel.Reprimand1, LetterLevel.Reprimand2]; // Diperbarui
+    if (letterType === LetterType.Reprimand) {
+      return [LetterLevel.Reprimand1, LetterLevel.Reprimand2];
     }
-    if (letterType === LetterType.Warning) { // Diperbarui
-      return [LetterLevel.Warning1, LetterLevel.Warning2, LetterLevel.Warning3]; // Diperbarui
+    if (letterType === LetterType.Warning) {
+      return [LetterLevel.Warning1, LetterLevel.Warning2, LetterLevel.Warning3];
     }
     return [];
   };

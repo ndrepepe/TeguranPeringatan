@@ -46,7 +46,8 @@ export default function Settings() {
                 <div key={type} className="border p-4 rounded-md">
                   <h3 className="text-lg font-semibold mb-2">{type}</h3>
                   <TemplateEditor
-                    initialLetterType={type}
+                    title={type} // Menambahkan prop title
+                    letterType={type} // Mengubah initialLetterType menjadi letterType
                     initialTemplateHtml={existingTemplate?.template_html}
                     onSave={fetchTemplates}
                   />
