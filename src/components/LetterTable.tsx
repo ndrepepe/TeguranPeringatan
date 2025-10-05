@@ -32,6 +32,7 @@ export const LetterTable = ({
           <TableHead>Jenis Surat</TableHead>
           <TableHead>Tingkat</TableHead>
           <TableHead>Tanggal Dikeluarkan</TableHead>
+          <TableHead>Tanggal Selesai</TableHead>
           <TableHead>Aksi</TableHead>
         </TableRow>
       </TableHeader>
@@ -45,6 +46,7 @@ export const LetterTable = ({
             <TableCell>{letter.letterType}</TableCell>
             <TableCell>{letter.level}</TableCell>
             <TableCell>{letter.dateIssued}</TableCell>
+            <TableCell>{letter.endDate}</TableCell>
             <TableCell>
               <div className="flex gap-2">
                 <Button
