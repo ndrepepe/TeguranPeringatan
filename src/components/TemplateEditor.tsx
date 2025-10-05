@@ -10,13 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -29,15 +22,19 @@ const placeholders = [
   "basis", "considerations", "superior_name", "superior_position", "location"
 ];
 
-export function TemplateEditor() {
-  const [selectedType, setSelectedType] = useState<LetterType | "">("");
+interface TemplateEditorProps {
+  title: string;
+  letterType: LetterType;
+}
+
+export function TemplateEditor({ title, letterType }: TemplateEditorProps) {
   const [templateHtml, setTemplateHtml] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const quillRef = useRef<ReactQuill>(null);
 
   useEffect(() => {
     async function fetchTemplate() {
-      if (!selectedType) {
+      if (!letterType) {
         setTemplateHtml("");
         return;
       }
@@ -45,7 +42,7 @@ export function TemplateEditor() {
       const { data, error } = await supabase
         .from("letter_templates")
         .select("template_html")
-        .eq("letter_type", selectedType)
+        .eq("letter_type", letterType)
         .single();
 
       if (error && error.code !== 'PGRST116') { // PGRST116: no rows found
@@ -56,7 +53,7 @@ export function TemplateEditor() {
       setIsLoading(false);
     }
     fetchTemplate();
-  }, [selectedType]);
+  }, [letterType]);
 
   const insertPlaceholder = (placeholder: string) => {
     const editor = quillRef.current?.getEditor();
@@ -69,14 +66,14 @@ export function TemplateEditor() {
   };
 
   const handleSave = async () => {
-    if (!selectedType) {
-      toast.warning("Pilih jenis surat terlebih dahulu.");
+    if (!letterType) {
+      toast.warning("Jenis surat tidak ditentukan.");
       return;
     }
     setIsLoading(true);
     const { error } = await supabase
       .from("letter_templates")
-      .upsert({ letter_type: selectedType, template_html: templateHtml }, { onConflict: 'letter_type' });
+      .upsert({ letter_type: letterType, template_html: templateHtml }, { onConflict: 'letter_type' });
 
     if (error) {
       toast.error(`Gagal menyimpan template: ${error.message}`);
@@ -89,20 +86,10 @@ export function TemplateEditor() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Editor Template Surat</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <CardDescription>
-          Pilih jenis surat untuk mengubah template-nya. Gunakan placeholder untuk data dinamis.
+          Ubah template untuk jenis surat {letterType}. Gunakan placeholder untuk data dinamis.
         </CardDescription>
-        <Select onValueChange={(value) => setSelectedType(value as LetterType)} value={selectedType}>
-          <SelectTrigger className="w-[280px]">
-            <SelectValue placeholder="Pilih Jenis Surat" />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.values(LetterType).map((type) => (
-              <SelectItem key={type} value={type}>{type}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </CardHeader>
       <CardContent>
         <div className="mb-4 p-2 bg-muted rounded-md flex flex-wrap gap-2">
@@ -112,7 +99,7 @@ export function TemplateEditor() {
               type="button"
               onClick={() => insertPlaceholder(tag)}
               className="px-2 py-1 bg-secondary text-secondary-foreground rounded-md text-sm hover:bg-secondary/80"
-              disabled={!selectedType}
+              disabled={!letterType}
             >
               {`{{${tag}}}`}
             </button>
@@ -125,7 +112,7 @@ export function TemplateEditor() {
         />
       </CardContent>
       <CardFooter>
-        <Button onClick={handleSave} disabled={!selectedType || isLoading}>
+        <Button onClick={handleSave} disabled={!letterType || isLoading}>
           {isLoading ? "Menyimpan..." : "Simpan Template"}
         </Button>
       </CardFooter>
