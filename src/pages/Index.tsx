@@ -8,6 +8,7 @@ import { LetterTable } from "@/components/LetterTable";
 import { ImportExport } from "@/components/ImportExport";
 import { toast } from "sonner";
 import { generatePdfFromTemplate } from "@/utils/pdfGenerator";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export interface LetterTemplates {
   [LetterType.WARNING]: string;
@@ -79,20 +80,27 @@ export default function Index() {
   };
 
   return (
-    <div className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
-      <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-1">
-        <div className="sticky top-4">
+    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-1">
           <LetterForm onAddLetter={handleAddLetter} />
+        </div>
+        <div className="lg:col-span-1">
           <ImportExport onLettersImported={fetchLetters} />
         </div>
       </div>
-      <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
-        <LetterTable
-          letters={letters}
-          onDeleteLetter={handleDeleteLetter}
-          onGeneratePdf={handleGeneratePdf}
-        />
-      </div>
-    </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Daftar Surat</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LetterTable
+            letters={letters}
+            onDeleteLetter={handleDeleteLetter}
+            onGeneratePdf={handleGeneratePdf}
+          />
+        </CardContent>
+      </Card>
+    </main>
   );
 }
