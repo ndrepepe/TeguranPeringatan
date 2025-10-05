@@ -1,4 +1,5 @@
-import React from "react";
+"use client";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -6,13 +7,13 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -20,41 +21,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Letter, LetterType, LetterLevel, ValidityPeriod, Department } from "@/types/letter";
-import { toast } from "sonner";
-import { calculateEndDate } from "@/utils/letterUtils"; // Import from utils
+import { Textarea } from "@/components/ui/textarea";
+import { Letter, LetterType, LetterLevel, Department, ValidityPeriod } from "@/types/letter";
 
 const formSchema = z.object({
-  letterNumber: z.string().min(1, {
-    message: "Nomer surat tidak boleh kosong.",
-  }),
-  employeeName: z.string().min(2, {
-    message: "Nama karyawan harus minimal 2 karakter.",
-  }),
-  employeeId: z.string().min(1, {
-    message: "ID karyawan tidak boleh kosong.",
-  }),
-  position: z.string().min(2, {
-    message: "Jabatan harus minimal 2 karakter.",
-  }),
+  letterNumber: z.string().min(1, "Nomer Surat wajib diisi"),
+  employeeName: z.string().min(1, "Nama Karyawan wajib diisi"),
+  employeeId: z.string().min(1, "ID Karyawan wajib diisi"),
+  position: z.string().min(1, "Jabatan wajib diisi"),
   department: z.nativeEnum(Department, {
-    message: "Pilih departemen.",
+    message: "Departemen wajib diisi",
   }),
   letterType: z.nativeEnum(LetterType, {
-    message: "Pilih jenis surat.",
+    message: "Jenis Surat wajib diisi",
   }),
   level: z.nativeEnum(LetterLevel, {
-    message: "Pilih tingkatan surat.",
+    message: "Tingkatan wajib diisi",
   }),
-  reason: z.string().min(10, {
-    message: "Alasan harus minimal 10 karakter.",
-  }),
-  dateIssued: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
-    message: "Format tanggal harus YYYY-MM-DD.",
-  }),
+  reason: z.string().min(1, "Alasan wajib diisi"),
+  dateIssued: z.string().min(1, "Tanggal Dikeluarkan wajib diisi"),
   validityPeriod: z.nativeEnum(ValidityPeriod, {
-    message: "Pilih masa berlaku surat.",
+    message: "Masa Berlaku wajib diisi",
   }),
+  endDate: z.string().min(1, "Tanggal Selesai wajib diisi"),
+  basis: z.string().optional(),
+  considerations: z.string().optional(),
+  superiorName: z.string().optional(),
 });
 
 interface LetterFormProps {
@@ -69,75 +61,24 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       employeeName: "",
       employeeId: "",
       position: "",
-      department: Department.PRODUCTION,
+      department: Department.HRD,
       letterType: LetterType.WARNING,
       level: LetterLevel.WARNING_1,
       reason: "",
-      dateIssued: new Date().toISOString().split("T")[0],
+      dateIssued: "",
       validityPeriod: ValidityPeriod.THREE_MONTHS,
+      endDate: "",
+      basis: "",
+      considerations: "",
+      superiorName: "",
     },
   });
 
-  const letterType = form.watch("letterType");
-  const validityPeriod = form.watch("validityPeriod");
-
-  React.useEffect(() => {
-    if (letterType === LetterType.WARNING) {
-      const currentLevel = form.getValues("level");
-      if (currentLevel !== LetterLevel.WARNING_1 && currentLevel !== LetterLevel.WARNING_2) {
-        form.setValue("level", LetterLevel.WARNING_1);
-      }
-      if (validityPeriod !== ValidityPeriod.THREE_MONTHS) {
-        form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
-      }
-    } else if (letterType === LetterType.REPRIMAND) {
-      const currentLevel = form.getValues("level");
-      if (currentLevel !== LetterLevel.REPRIMAND_1 && currentLevel !== LetterLevel.REPRIMAND_2 && currentLevel !== LetterLevel.REPRIMAND_3) {
-        form.setValue("level", LetterLevel.REPRIMAND_1);
-      }
-      if (validityPeriod !== ValidityPeriod.SIX_MONTHS) {
-        form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
-      }
-    }
-  }, [letterType, form, validityPeriod]);
-
-  const getLevelOptions = () => {
-    if (letterType === LetterType.WARNING) {
-      return [LetterLevel.WARNING_1, LetterLevel.WARNING_2];
-    } else if (letterType === LetterType.REPRIMAND) {
-      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2, LetterLevel.REPRIMAND_3];
-    }
-    return [];
-  };
+  const selectedLetterType = form.watch("letterType");
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const calculatedEndDate = calculateEndDate(values.dateIssued, values.validityPeriod);
-
-    const newLetter: Letter = {
-      id: crypto.randomUUID(),
-      letterNumber: values.letterNumber,
-      employeeName: values.employeeName,
-      employeeId: values.employeeId,
-      position: values.position,
-      department: values.department,
-      letterType: values.letterType,
-      level: values.level,
-      reason: values.reason,
-      dateIssued: values.dateIssued,
-      validityPeriod: values.validityPeriod,
-      endDate: calculatedEndDate,
-    };
-    onAddLetter(newLetter);
-    form.reset({
-      ...form.getValues(),
-      letterNumber: "",
-      employeeName: "",
-      employeeId: "",
-      position: "",
-      reason: "",
-      dateIssued: new Date().toISOString().split("T")[0],
-    });
-    toast.success("Surat berhasil ditambahkan!");
+    onAddLetter(values as Letter);
+    form.reset();
   }
 
   return (
@@ -150,8 +91,9 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>Nomer Surat</FormLabel>
               <FormControl>
-                <Input placeholder="Masukkan nomer surat" {...field} />
+                <Input placeholder="Contoh: SP/HRD/001/2023" {...field} />
               </FormControl>
+              <FormDescription>Nomer unik untuk surat ini.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -163,7 +105,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>Nama Karyawan</FormLabel>
               <FormControl>
-                <Input placeholder="Masukkan nama karyawan" {...field} />
+                <Input placeholder="Nama lengkap karyawan" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -176,7 +118,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>ID Karyawan</FormLabel>
               <FormControl>
-                <Input placeholder="Masukkan ID karyawan" {...field} />
+                <Input placeholder="ID Karyawan" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -189,7 +131,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>Jabatan</FormLabel>
               <FormControl>
-                <Input placeholder="Masukkan jabatan karyawan" {...field} />
+                <Input placeholder="Jabatan karyawan" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -232,37 +174,84 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {Object.values(LetterType).map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value={LetterType.WARNING}>Surat Peringatan</SelectItem>
+                  <SelectItem value={LetterType.REPRIMAND}>Surat Teguran</SelectItem>
                 </SelectContent>
               </Select>
+              <FormDescription>Pilih apakah ini surat peringatan atau teguran.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
+
+        {selectedLetterType === LetterType.WARNING && (
+          <>
+            <FormField
+              control={form.control}
+              name="basis"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Dasar</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Masukkan dasar hukum atau peraturan yang melandasi surat peringatan" {...field} />
+                  </FormControl>
+                  <FormDescription>Dasar hukum atau peraturan yang melandasi surat peringatan.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="considerations"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Menimbang dan Mengingat</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Masukkan pertimbangan dan hal yang diingat dalam mengeluarkan surat" {...field} />
+                  </FormControl>
+                  <FormDescription>Pertimbangan dan hal-hal yang diingat dalam mengeluarkan surat.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="superiorName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nama Atasan</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Masukkan nama atasan yang mengeluarkan surat" {...field} />
+                  </FormControl>
+                  <FormDescription>Nama atasan yang bertanggung jawab mengeluarkan surat peringatan.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        )}
+
         <FormField
           control={form.control}
           name="level"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tingkatan Surat</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
+              <FormLabel>Tingkatan</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih tingkatan surat" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {getLevelOptions().map((level) => (
+                  {Object.values(LetterLevel).map((level) => (
                     <SelectItem key={level} value={level}>
                       {level}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <FormDescription>Tingkatan surat (misal: Peringatan I, Teguran II).</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -274,11 +263,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>Alasan</FormLabel>
               <FormControl>
-                <Textarea
-                  placeholder="Jelaskan alasan teguran/peringatan"
-                  className="resize-y"
-                  {...field}
-                />
+                <Textarea placeholder="Alasan dikeluarkannya surat" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -302,11 +287,11 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           name="validityPeriod"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Masa Berlaku Surat</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value} disabled>
+              <FormLabel>Masa Berlaku</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih masa berlaku surat" />
+                    <SelectValue placeholder="Pilih masa berlaku" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -317,6 +302,19 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
                   ))}
                 </SelectContent>
               </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="endDate"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Tanggal Selesai</FormLabel>
+              <FormControl>
+                <Input type="date" {...field} />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

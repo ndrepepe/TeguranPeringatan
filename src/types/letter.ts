@@ -1,14 +1,28 @@
 export enum LetterType {
-  REPRIMAND = "Peringatan",
-  WARNING = "Teguran",
+  WARNING = "Peringatan", // Surat Peringatan
+  REPRIMAND = "Teguran", // Surat Teguran
 }
 
 export enum LetterLevel {
-  WARNING_1 = "Teguran 1",
-  WARNING_2 = "Teguran 2",
-  REPRIMAND_1 = "Peringatan 1",
-  REPRIMAND_2 = "Peringatan 2",
-  REPRIMAND_3 = "Peringatan 3",
+  REPRIMAND_1 = "Teguran I",
+  REPRIMAND_2 = "Teguran II",
+  REPRIMAND_3 = "Teguran III",
+  WARNING_1 = "Peringatan I",
+  WARNING_2 = "Peringatan II",
+  WARNING_3 = "Peringatan III",
+  // Tambahkan tingkatan lain jika diperlukan
+}
+
+export enum Department {
+  HRD = "HRD",
+  FINANCE = "Finance",
+  IT = "IT",
+  MARKETING = "Marketing",
+  OPERATIONS = "Operations",
+  PRODUCTION = "Produksi",
+  PUBLISHING = "Penerbitan",
+  HR_GENERAL = "Personalia dan Umum",
+  // Tambahkan departemen lain jika diperlukan
 }
 
 export enum ValidityPeriod {
@@ -16,27 +30,24 @@ export enum ValidityPeriod {
   THREE_MONTHS = "3 Bulan",
   SIX_MONTHS = "6 Bulan",
   ONE_YEAR = "1 Tahun",
-}
-
-export enum Department {
-  PRODUCTION = "Produksi",
-  FINANCE = "Keuangan",
-  PUBLISHING = "Penerbitan",
-  HR_GENERAL = "Personalia dan Umum",
-  MARKETING = "Pemasaran",
+  // Tambahkan periode lain jika diperlukan
 }
 
 export interface Letter {
   id: string;
-  letterNumber: string; // Nomer Surat
+  letterNumber: string;
   employeeName: string;
   employeeId: string;
-  position: string; // Jabatan
-  department: Department; // Departemen
+  position: string;
+  department: Department;
   letterType: LetterType;
-  level: LetterLevel; // Tingkatan Surat
+  level: LetterLevel;
   reason: string;
-  dateIssued: string; // Format YYYY-MM-DD
-  validityPeriod: ValidityPeriod; // Masa Berlaku Surat
-  endDate: string; // Tanggal Selesai (dihitung otomatis)
+  dateIssued: string;
+  validityPeriod: ValidityPeriod;
+  endDate: string;
+  basis?: string;
+  considerations?: string;
+  superiorName?: string;
+  createdAt?: string;
 }
