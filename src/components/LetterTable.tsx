@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Table,
   TableBody,
@@ -9,18 +7,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Trash2, FileDown } from "lucide-react";
 import { Letter } from "@/types/letter";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
-import { Badge } from "./ui/badge";
 
 interface LetterTableProps {
   letters: Letter[];
@@ -28,79 +16,60 @@ interface LetterTableProps {
   onGeneratePdf: (letter: Letter) => void;
 }
 
-export function LetterTable({ letters, onDeleteLetter, onGeneratePdf }: LetterTableProps) {
+export function LetterTable({
+  letters,
+  onDeleteLetter,
+  onGeneratePdf,
+}: LetterTableProps) {
   return (
     <div className="border rounded-lg overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Nomer Surat</TableHead>
+            <TableHead>No. Surat</TableHead>
             <TableHead>Nama Karyawan</TableHead>
-            <TableHead>Jenis & Tingkatan</TableHead>
-            <TableHead>Departemen</TableHead>
+            <TableHead>Jabatan</TableHead>
+            <TableHead>Jenis Surat</TableHead>
             <TableHead>Tanggal Dikeluarkan</TableHead>
-            <TableHead>Tanggal Selesai</TableHead>
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {letters.map((letter) => (
-            <TableRow key={letter.id}>
-              <TableCell className="font-mono text-xs">{letter.letterNumber}</TableCell>
-              <TableCell className="font-medium">{letter.employeeName}</TableCell>
-              <TableCell>
-                <div className="flex flex-col gap-1">
-                  <Badge
-                    variant={letter.letterType === "Peringatan" ? "destructive" : "secondary"}
-                    className="w-fit"
-                  >
-                    {letter.letterType}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground">{letter.level}</span>
-                </div>
-              </TableCell>
-              <TableCell>{letter.department}</TableCell>
-              <TableCell>{letter.dateIssued}</TableCell>
-              <TableCell>{letter.endDate}</TableCell>
-              <TableCell className="text-right space-x-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onGeneratePdf(letter)}
-                >
-                  PDF
-                </Button>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="destructive" size="sm">
-                      Hapus
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Konfirmasi Penghapusan</DialogTitle>
-                      <DialogDescription>
-                        Apakah Anda yakin ingin menghapus surat untuk {letter.employeeName}? Tindakan ini tidak dapat dibatalkan.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                      <DialogClose asChild>
-                        <Button variant="outline">Batal</Button>
-                      </DialogClose>
-                      <DialogClose asChild>
-                        <Button
-                          variant="destructive"
-                          onClick={() => onDeleteLetter(letter.id)}
-                        >
-                          Hapus
-                        </Button>
-                      </DialogClose>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+          {letters.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={6} className="text-center">
+                Tidak ada data surat.
               </TableCell>
             </TableRow>
-          ))}
+          ) : (
+            letters.map((letter) => (
+              <TableRow key={letter.id}>
+                <TableCell className="font-medium">{letter.letterNumber}</TableCell>
+                <TableCell>{letter.employeeName}</TableCell>
+                <TableCell>{letter.position}</TableCell>
+                <TableCell>{letter.letterType}</TableCell>
+                <TableCell>{letter.dateIssued}</TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onGeneratePdf(letter)}
+                    aria-label="Unduh PDF"
+                  >
+                    <FileDown className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onDeleteLetter(letter.id)}
+                    aria-label="Hapus"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
     </div>
