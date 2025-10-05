@@ -72,8 +72,8 @@ export default function Index() {
 
   const filteredLetters = letters.filter(
     (letter) =>
-      letter.employee_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      letter.letter_number.toLowerCase().includes(searchTerm.toLowerCase())
+      letter.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      letter.letterNumber.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -111,10 +111,10 @@ export default function Index() {
                 <TableBody>
                   {filteredLetters.map((letter) => (
                     <TableRow key={letter.id}>
-                      <TableCell className="font-medium">{letter.letter_number}</TableCell>
-                      <TableCell>{letter.employee_name}</TableCell>
-                      <TableCell>{letter.letter_type}</TableCell>
-                      <TableCell>{new Date(letter.date_issued).toLocaleDateString()}</TableCell>
+                      <TableCell className="font-medium">{letter.letterNumber}</TableCell>
+                      <TableCell>{letter.employeeName}</TableCell>
+                      <TableCell>{letter.letterType}</TableCell>
+                      <TableCell>{new Date(letter.dateIssued).toLocaleDateString()}</TableCell>
                       <TableCell className="text-right space-x-2">
                         <Button
                           variant="outline"
