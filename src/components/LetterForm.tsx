@@ -70,14 +70,15 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       position: "",
       department: "",
       letterType: LetterType.WARNING,
-      level: LetterLevel.WARNING_1, // Default level for Warning
+      level: LetterLevel.WARNING_1,
       reason: "",
-      dateIssued: new Date().toISOString().split("T")[0], // Default to current date
-      validityPeriod: ValidityPeriod.ONE_MONTH,
+      dateIssued: new Date().toISOString().split("T")[0],
+      validityPeriod: ValidityPeriod.THREE_MONTHS, // Default for Warning
     },
   });
 
   const letterType = form.watch("letterType");
+  const validityPeriod = form.watch("validityPeriod"); // Watch validityPeriod to ensure UI updates
 
   React.useEffect(() => {
     // Reset level if letterType changes and current level is not valid for new type
@@ -86,13 +87,21 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       if (currentLevel !== LetterLevel.WARNING_1 && currentLevel !== LetterLevel.WARNING_2) {
         form.setValue("level", LetterLevel.WARNING_1);
       }
+      // Set validity period for Warning
+      if (validityPeriod !== ValidityPeriod.THREE_MONTHS) {
+        form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
+      }
     } else if (letterType === LetterType.REPRIMAND) {
       const currentLevel = form.getValues("level");
       if (currentLevel !== LetterLevel.REPRIMAND_1 && currentLevel !== LetterLevel.REPRIMAND_2 && currentLevel !== LetterLevel.REPRIMAND_3) {
         form.setValue("level", LetterLevel.REPRIMAND_1);
       }
+      // Set validity period for Reprimand
+      if (validityPeriod !== ValidityPeriod.SIX_MONTHS) {
+        form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
+      }
     }
-  }, [letterType, form]);
+  }, [letterType, form, validityPeriod]);
 
   const getLevelOptions = () => {
     if (letterType === LetterType.WARNING) {
@@ -274,7 +283,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Masa Berlaku Surat</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} value={field.value} disabled>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih masa berlaku surat" />
