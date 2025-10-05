@@ -1,9 +1,25 @@
+// @ts-ignore
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+// @ts-ignore
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+// @ts-ignore
+import { format, parseISO } from "https://esm.sh/date-fns@2.30.0";
+// @ts-ignore
+import { id } from "https://esm.sh/date-fns@2.30.0/locale/id";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+const formatDate = (dateString: string) => {
+  if (!dateString) return "";
+  try {
+    return format(parseISO(dateString), "d MMMM yyyy", { locale: id });
+  } catch (error) {
+    console.error("Error formatting date in Edge Function:", error);
+    return dateString;
+  }
 };
 
 serve(async (req) => {
@@ -13,7 +29,9 @@ serve(async (req) => {
 
   try {
     const supabaseClient = createClient(
+      // @ts-ignore
       Deno.env.get('SUPABASE_URL') ?? '',
+      // @ts-ignore
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
       {
         global: {
@@ -22,16 +40,15 @@ serve(async (req) => {
       }
     );
 
-    const { letterId, format } = await req.json();
+    const { letterId, format: requestedFormat } = await req.json();
 
-    if (!letterId || !format) {
+    if (!letterId || !requestedFormat) {
       return new Response(JSON.stringify({ error: 'letterId and format are required' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 400,
       });
     }
 
-    // Fetch letter data
     const { data: letter, error: letterError } = await supabaseClient
       .from('letters')
       .select('*')
@@ -46,7 +63,6 @@ serve(async (req) => {
       });
     }
 
-    // Fetch template data
     const { data: template, error: templateError } = await supabaseClient
       .from('letter_templates')
       .select('template_html')
@@ -61,20 +77,41 @@ serve(async (req) => {
       });
     }
 
-    // --- Placeholder for actual document generation logic ---
-    // In a real scenario, you would use a library here (e.g., docx for Word, pdf-lib for PDF)
-    // to combine `letter` data with `template.template_html` and generate the file.
-    // For now, we'll return a dummy URL.
-    const dummyFileUrl = `https://example.com/generated-document-${letterId}.${format}`;
-    // ---------------------------------------------------------
+    let processedHtml = template?.template_html || "";
 
-    return new Response(JSON.stringify({ success: true, fileUrl: dummyFileUrl, message: `Document generated successfully for letter ${letterId} in ${format} format.` }), {
+    const levelText = (letter.level || '').replace('Peringatan ', '').replace('Teguran ', '');
+    const levelNumber = levelText.replace('I', '1').replace('II', '2').replace('III', '3');
+
+    const placeholders = {
+      "{{letterNumber}}": letter.letter_number || "",
+      "{{employeeName}}": letter.employee_name || "",
+      "{{employeeId}}": letter.employee_id || "",
+      "{{position}}": letter.position || "",
+      "{{department}}": letter.department || "",
+      "{{level}}": levelText,
+      "{{levelNumber}}": levelNumber,
+      "{{reason}}": letter.reason || "",
+      "{{dateIssued}}": formatDate(letter.date_issued),
+      "{{validityPeriod}}": letter.validity_period || "",
+      "{{endDate}}": formatDate(letter.end_date),
+      "{{basis}}": letter.basis || "",
+      "{{considerations}}": letter.considerations || "",
+      "{{superiorName}}": letter.superior_name || "",
+      "{{superiorPosition}}": letter.superior_position || "",
+      "{{location}}": letter.location || "",
+    };
+
+    for (const [key, value] of Object.entries(placeholders)) {
+      processedHtml = processedHtml.replace(new RegExp(key, "g"), value);
+    }
+
+    return new Response(JSON.stringify({ success: true, processedHtml: processedHtml, message: `Document content generated successfully for letter ${letterId}.` }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     });
 
   } catch (error) {
-    console.error('Unhandled error:', error);
+    console.error('Unhandled error in Edge Function:', error);
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,

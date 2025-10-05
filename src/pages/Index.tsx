@@ -15,7 +15,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Letter } from "@/types/letter";
-import { snakeToCamelCase } from "@/lib/utils"; // Import utility function
+import { snakeToCamelCase } from "@/lib/utils";
+import { generatePdfFromTemplate } from "@/utils/pdfGenerator"; // Import the PDF generator
 
 export default function Index() {
   const [letters, setLetters] = useState<Letter[]>([]);
@@ -36,18 +37,17 @@ export default function Index() {
     if (error) {
       toast.error(`Gagal memuat surat: ${error.message}`);
     } else {
-      // Transform snake_case data from Supabase to camelCase for the Letter type
       const camelCaseLetters = (data || []).map(item => snakeToCamelCase<Letter>(item));
       setLetters(camelCaseLetters);
     }
     setLoading(false);
   };
 
-  const handleGenerateDocument = async (letterId: string, format: 'word' | 'pdf', letterNumber: string) => {
-    toast.info(`Mulai membuat dokumen ${format.toUpperCase()} untuk surat ${letterNumber}...`);
+  const handleGenerateDocument = async (letter: Letter, format: 'word' | 'pdf') => {
+    toast.info(`Mulai membuat dokumen ${format.toUpperCase()} untuk surat ${letter.letterNumber}...`);
     try {
       const response = await supabase.functions.invoke('generate-document', {
-        body: { letterId, format },
+        body: { letterId: letter.id, format },
       });
 
       if (response.error) {
@@ -60,16 +60,22 @@ export default function Index() {
         throw new Error(invokeError.message);
       }
 
-      if (data && data.success) {
-        toast.success(`Dokumen ${format.toUpperCase()} berhasil dibuat!`);
+      if (data && data.success && data.processedHtml) {
+        toast.success(`Konten dokumen ${format.toUpperCase()} berhasil dibuat!`);
         
-        // Trigger download
-        const link = document.createElement('a');
-        link.href = data.fileUrl;
-        link.setAttribute('download', `${letterNumber}.${format}`); // Suggest filename
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        if (format === 'pdf') {
+          generatePdfFromTemplate(letter, data.processedHtml);
+        } else if (format === 'word') {
+          const blob = new Blob([data.processedHtml], { type: 'application/msword' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', `Surat_${letter.letterType}_${letter.employeeName}.doc`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
 
       } else {
         toast.error(`Gagal membuat dokumen ${format.toUpperCase()}: ${data?.message || 'Unknown error'}`);
@@ -129,14 +135,14 @@ export default function Index() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleGenerateDocument(letter.id, 'word', letter.letterNumber)}
+                          onClick={() => handleGenerateDocument(letter, 'word')}
                         >
                           Download Word
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleGenerateDocument(letter.id, 'pdf', letter.letterNumber)}
+                          onClick={() => handleGenerateDocument(letter, 'pdf')}
                         >
                           Download PDF
                         </Button>
