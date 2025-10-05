@@ -23,45 +23,21 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Letter, LetterType, LetterLevel, Department, ValidityPeriod } from "@/types/letter";
-
-const formSchema = z.object({
-  letterNumber: z.string().min(1, "Nomer Surat wajib diisi"),
-  employeeName: z.string().min(1, "Nama Karyawan wajib diisi"),
-  employeeId: z.string().min(1, "ID Karyawan wajib diisi"),
-  position: z.string().min(1, "Jabatan wajib diisi"),
-  department: z.nativeEnum(Department, {
-    message: "Departemen wajib diisi",
-  }),
-  letterType: z.nativeEnum(LetterType, {
-    message: "Jenis Surat wajib diisi",
-  }),
-  level: z.nativeEnum(LetterLevel, {
-    message: "Tingkatan wajib diisi",
-  }),
-  reason: z.string().min(1, "Alasan wajib diisi"),
-  dateIssued: z.string().min(1, "Tanggal Dikeluarkan wajib diisi"),
-  validityPeriod: z.nativeEnum(ValidityPeriod, {
-    message: "Masa Berlaku wajib diisi",
-  }),
-  endDate: z.string().min(1, "Tanggal Selesai wajib diisi"),
-  basis: z.string().optional(),
-  considerations: z.string().optional(),
-  superiorName: z.string().optional(),
-});
+import { letterSchema } from "@/utils/letterUtils";
 
 interface LetterFormProps {
   onAddLetter: (letter: Letter) => void;
 }
 
 export function LetterForm({ onAddLetter }: LetterFormProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof letterSchema>>({
+    resolver: zodResolver(letterSchema),
     defaultValues: {
       letterNumber: "",
       employeeName: "",
       employeeId: "",
       position: "",
-      department: Department.PRODUCTION, // Default ke Produksi
+      department: Department.PRODUCTION,
       letterType: LetterType.WARNING,
       level: LetterLevel.WARNING_1,
       reason: "",
@@ -71,12 +47,14 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       basis: "",
       considerations: "",
       superiorName: "",
+      superiorPosition: "",
+      location: "",
     },
   });
 
   const selectedLetterType = form.watch("letterType");
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<typeof letterSchema>) {
     onAddLetter(values as Letter);
     form.reset();
   }
@@ -84,6 +62,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        {/* Fields existing before */}
         <FormField
           control={form.control}
           name="letterNumber"
@@ -91,9 +70,8 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>Nomer Surat</FormLabel>
               <FormControl>
-                <Input placeholder="Contoh: SP/HRD/001/2023" {...field} />
+                <Input placeholder="Contoh: 001/SP/HRD-GA/I/2024" {...field} />
               </FormControl>
-              <FormDescription>Nomer unik untuk surat ini.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -116,9 +94,9 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           name="employeeId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>ID Karyawan</FormLabel>
+              <FormLabel>ID Karyawan (NIK)</FormLabel>
               <FormControl>
-                <Input placeholder="ID Karyawan" {...field} />
+                <Input placeholder="ID Karyawan / NIK" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -178,7 +156,6 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
                   <SelectItem value={LetterType.REPRIMAND}>Surat Teguran</SelectItem>
                 </SelectContent>
               </Select>
-              <FormDescription>Pilih apakah ini surat peringatan atau teguran.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -191,25 +168,11 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
               name="basis"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Dasar</FormLabel>
+                  <FormLabel>Dasar Pelanggaran</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Masukkan dasar hukum atau peraturan yang melandasi surat peringatan" {...field} />
+                    <Textarea placeholder="Contoh: Peraturan Perusahaan Pasal 10 Ayat 2..." {...field} />
                   </FormControl>
-                  <FormDescription>Dasar hukum atau peraturan yang melandasi surat peringatan.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="considerations"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Menimbang dan Mengingat</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="Masukkan pertimbangan dan hal yang diingat dalam mengeluarkan surat" {...field} />
-                  </FormControl>
-                  <FormDescription>Pertimbangan dan hal-hal yang diingat dalam mengeluarkan surat.</FormDescription>
+                  <FormDescription>Dasar hukum atau peraturan yang dilanggar.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -221,9 +184,35 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
                 <FormItem>
                   <FormLabel>Nama Atasan</FormLabel>
                   <FormControl>
-                    <Input placeholder="Masukkan nama atasan yang mengeluarkan surat" {...field} />
+                    <Input placeholder="Masukkan nama atasan yang menandatangani" {...field} />
                   </FormControl>
-                  <FormDescription>Nama atasan yang bertanggung jawab mengeluarkan surat peringatan.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="superiorPosition"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Jabatan Atasan</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Masukkan jabatan atasan" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lokasi Dibuat</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Contoh: Jakarta" {...field} />
+                  </FormControl>
+                  <FormDescription>Kota tempat surat ini diterbitkan.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -251,7 +240,6 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
                   ))}
                 </SelectContent>
               </Select>
-              <FormDescription>Tingkatan surat (misal: Peringatan I, Teguran II).</FormDescription>
               <FormMessage />
             </FormItem>
           )}

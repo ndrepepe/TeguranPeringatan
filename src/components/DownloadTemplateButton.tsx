@@ -8,20 +8,22 @@ export function DownloadTemplateButton() {
   const handleDownload = () => {
     const templateData = [
       {
-        "Nomer Surat": "SP/HRD/001/2023",
-        "Nama Karyawan": "Budi Santoso",
-        "ID Karyawan": "EMP001",
-        "Jabatan": "Staff Produksi",
-        "Departemen": Department.PRODUCTION,
+        "Nomer Surat": "001/SP/HRD-GA/I/2024",
+        "Nama Karyawan": "Ruth Eliana",
+        "ID Karyawan": "2023080",
+        "Jabatan": "Staf Marketing",
+        "Departemen": Department.MARKETING,
         "Jenis Surat": LetterType.WARNING,
         "Tingkatan": LetterLevel.WARNING_1,
-        "Alasan": "Keterlambatan masuk kerja sebanyak 3 kali dalam sebulan.",
-        "Tanggal Dikeluarkan": "2023-10-26",
-        "Masa Berlaku": ValidityPeriod.THREE_MONTHS,
-        "Tanggal Selesai": "2024-01-26",
-        "Dasar": "Peraturan Perusahaan Pasal X Ayat Y",
-        "Menimbang dan Mengingat": "Kinerja karyawan yang menurun dan absensi yang tidak teratur.",
-        "Nama Atasan": "Manager HRD",
+        "Alasan": "Tidak masuk kerja tanpa keterangan pada tanggal 15 Januari 2024.",
+        "Tanggal Dikeluarkan": "2024-01-16",
+        "Masa Berlaku": ValidityPeriod.SIX_MONTHS,
+        "Tanggal Selesai": "2024-07-16",
+        "Dasar": "Peraturan Perusahaan Pasal 10 Ayat 2 mengenai Kewajiban dan Tata Tertib Karyawan.",
+        "Menimbang dan Mengingat": "",
+        "Nama Atasan": "Nama Manager",
+        "Jabatan Atasan": "Manager HRD & GA",
+        "Lokasi Dibuat": "Jakarta",
       },
       {
         "Nomer Surat": "ST/MKT/002/2023",
@@ -38,6 +40,8 @@ export function DownloadTemplateButton() {
         "Dasar": "",
         "Menimbang dan Mengingat": "",
         "Nama Atasan": "",
+        "Jabatan Atasan": "",
+        "Lokasi Dibuat": "",
       },
     ];
 

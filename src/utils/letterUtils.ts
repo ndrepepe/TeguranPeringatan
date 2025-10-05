@@ -118,6 +118,8 @@ export const excelLetterSchema = z.object({
   "Dasar": z.string().optional(),
   "Menimbang dan Mengingat": z.string().optional(),
   "Nama Atasan": z.string().optional(),
+  "Jabatan Atasan": z.string().optional(),
+  "Lokasi Dibuat": z.string().optional(),
 });
 
 // Fungsi untuk memetakan baris Excel ke objek Letter
@@ -142,6 +144,8 @@ export function mapExcelRowToLetter(row: z.infer<typeof excelLetterSchema>): Let
     basis: row["Dasar"],
     considerations: row["Menimbang dan Mengingat"],
     superiorName: row["Nama Atasan"],
+    superiorPosition: row["Jabatan Atasan"],
+    location: row["Lokasi Dibuat"],
   };
 }
 
@@ -168,4 +172,6 @@ export const letterSchema = z.object({
   basis: z.string().optional(),
   considerations: z.string().optional(),
   superiorName: z.string().optional(),
+  superiorPosition: z.string().optional(),
+  location: z.string().optional(),
 });

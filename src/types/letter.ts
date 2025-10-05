@@ -46,5 +46,7 @@ export interface Letter {
   basis?: string;
   considerations?: string;
   superiorName?: string;
+  superiorPosition?: string;
+  location?: string;
   createdAt?: string;
 }
