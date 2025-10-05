@@ -75,11 +75,19 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
 
   useEffect(() => {
     form.resetField("level", { defaultValue: undefined });
+
+    if (letterType === LetterType.REPRIMAND) {
+      form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
+    } else if (letterType === LetterType.WARNING) {
+      form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
+    } else {
+      form.resetField("validityPeriod", { defaultValue: undefined });
+    }
   }, [letterType, form]);
 
   const getLevelOptions = () => {
     if (letterType === LetterType.REPRIMAND) {
-      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
+      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2, LetterLevel.REPRIMAND_3];
     }
     if (letterType === LetterType.WARNING) {
       return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
@@ -299,7 +307,7 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Masa Berlaku</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Pilih masa berlaku" />
