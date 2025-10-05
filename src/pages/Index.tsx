@@ -31,17 +31,15 @@ export default function IndexPage() {
         Aplikasi Pencatatan Surat Karyawan
       </h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-          <h2 className="text-2xl font-semibold mb-4">Tambah Surat Baru</h2>
-          <LetterForm onAddLetter={handleAddLetter} />
-        </div>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-8">
+        <h2 className="text-2xl font-semibold mb-4">Tambah Surat Baru</h2>
+        <LetterForm onAddLetter={handleAddLetter} />
+      </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md space-y-4">
-          <h2 className="text-2xl font-semibold mb-4">Unggah Surat Massal</h2>
-          <DownloadTemplateButton />
-          <BulkUploadForm onAddLetters={handleAddLetters} />
-        </div>
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md space-y-4 mb-8">
+        <h2 className="text-2xl font-semibold mb-4">Unggah Surat Massal</h2>
+        <DownloadTemplateButton />
+        <BulkUploadForm onAddLetters={handleAddLetters} />
       </div>
 
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
