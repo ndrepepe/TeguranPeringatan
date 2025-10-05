@@ -23,6 +23,7 @@ const formatDate = (dateString: string) => {
 };
 
 serve(async (req) => {
+  console.log("Edge Function 'generate-document' received a request."); // Log untuk debugging dan memicu re-deployment
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
