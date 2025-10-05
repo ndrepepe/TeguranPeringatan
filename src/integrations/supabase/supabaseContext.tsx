@@ -38,7 +38,8 @@ export const SessionContextProvider: React.FC<{ children: React.ReactNode }> = (
 
   return (
     <SupabaseContext.Provider value={{ supabase, session, loading }}>
-      {children}
+      {/* Menerapkan saran Anda: membungkus children dalam fragment */}
+      <>{children}</>
     </SupabaseContext.Provider>
   );
 };
