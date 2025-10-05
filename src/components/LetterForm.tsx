@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Letter, LetterType, LetterLevel, Department, ValidityPeriod } from "@/types/letter";
-import { letterSchema } from "@/utils/letterUtils";
+import { letterSchema, calculateEndDate } from "@/utils/letterUtils";
 import { useEffect } from "react";
 
 interface LetterFormProps {
@@ -40,10 +40,10 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       position: "",
       department: Department.PRODUCTION,
       letterType: LetterType.WARNING,
-      level: undefined, // Dikosongkan agar placeholder muncul
+      level: undefined,
       reason: "",
       dateIssued: "",
-      validityPeriod: ValidityPeriod.THREE_MONTHS,
+      validityPeriod: ValidityPeriod.SIX_MONTHS, // Default for Warning
       endDate: "",
       basis: "",
       considerations: "",
@@ -54,18 +54,39 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
   });
 
   const selectedLetterType = form.watch("letterType");
+  const dateIssued = form.watch("dateIssued");
 
-  // Reset pilihan 'Tingkatan' setiap kali 'Jenis Surat' berubah
+  // Reset 'Tingkatan' saat 'Jenis Surat' berubah
   useEffect(() => {
     form.resetField("level");
   }, [selectedLetterType, form]);
+
+  // Atur 'Masa Berlaku' dan 'Tanggal Selesai' secara otomatis
+  useEffect(() => {
+    let newValidityPeriod: ValidityPeriod | null = null;
+
+    if (selectedLetterType === LetterType.REPRIMAND) {
+      newValidityPeriod = ValidityPeriod.THREE_MONTHS;
+    } else if (selectedLetterType === LetterType.WARNING) {
+      newValidityPeriod = ValidityPeriod.SIX_MONTHS;
+    }
+
+    if (newValidityPeriod) {
+      form.setValue("validityPeriod", newValidityPeriod);
+      if (dateIssued) {
+        const newEndDate = calculateEndDate(dateIssued, newValidityPeriod);
+        form.setValue("endDate", newEndDate);
+      } else {
+        form.setValue("endDate", ""); // Kosongkan jika tanggal dikeluarkan tidak ada
+      }
+    }
+  }, [selectedLetterType, dateIssued, form]);
 
   const getFilteredLevels = () => {
     if (selectedLetterType === LetterType.WARNING) {
       return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
     }
     if (selectedLetterType === LetterType.REPRIMAND) {
-      // Sesuai permintaan, hanya Teguran I dan II
       return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
     }
     return [];
@@ -295,20 +316,9 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Masa Berlaku</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Pilih masa berlaku" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {Object.values(ValidityPeriod).map((period) => (
-                    <SelectItem key={period} value={period}>
-                      {period}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <Input {...field} disabled />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -320,7 +330,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>Tanggal Selesai</FormLabel>
               <FormControl>
-                <Input type="date" {...field} />
+                <Input type="date" {...field} disabled />
               </FormControl>
               <FormMessage />
             </FormItem>
