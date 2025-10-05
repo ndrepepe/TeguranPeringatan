@@ -31,13 +31,17 @@ export function TemplateEditor({ title, letterType }: TemplateEditorProps) {
       const { data, error } = await supabase
         .from("letter_templates")
         .select("template_html")
-        .eq("letter_type", letterType)
-        .single();
+        .eq("letter_type", letterType);
 
       if (error) {
         toast.error(`Gagal memuat template: ${error.message}`);
-      } else if (data) {
-        setTemplate(data.template_html);
+      } else if (data && data.length > 0) {
+        if (data.length > 1) {
+          console.warn(`Ditemukan beberapa template untuk tipe: ${letterType}. Menggunakan yang pertama.`);
+        }
+        setTemplate(data[0].template_html);
+      } else {
+        setTemplate(""); // Atur ke string kosong jika tidak ada template
       }
       setIsLoading(false);
     };
