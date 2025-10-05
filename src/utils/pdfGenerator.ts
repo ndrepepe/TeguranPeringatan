@@ -43,18 +43,28 @@ export const generatePdfFromTemplate = (letter: Letter, templateHtml: string) =>
       processedHtml = processedHtml.replace(new RegExp(key, "g"), value);
     }
 
-    const element = document.createElement("div");
-    element.innerHTML = processedHtml;
+    const sanitizedFilename = `${letter.letterType}_${letter.level}_${letter.employeeId}_${letter.employeeName}`
+      .replace(/ /g, '_') // Ganti spasi dengan underscore
+      .replace(/\//g, '-') // Ganti slash dengan hyphen
+      .replace(/[^a-zA-Z0-9_.-]/g, ''); // Hapus karakter khusus lainnya
 
     const opt = {
       margin: 1,
-      filename: `Surat_${letter.letterType}_${letter.employeeName}.pdf`,
+      filename: `${sanitizedFilename}.pdf`,
       image: { type: "jpeg" as "jpeg", quality: 0.98 },
       html2canvas: { scale: 2 },
       jsPDF: { unit: "in", format: "letter", orientation: "portrait" as "portrait" },
     };
 
-    html2pdf().from(element).set(opt).save();
+    // Create a temporary div element to render the HTML
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = processedHtml;
+    document.body.appendChild(tempElement); // Append to body to ensure proper rendering context
+
+    html2pdf().from(tempElement).set(opt).save().finally(() => {
+      document.body.removeChild(tempElement); // Clean up the temporary element
+    });
+
   } catch (error) {
     console.error("Error generating PDF:", error);
     let errorMessage = "Terjadi kesalahan yang tidak diketahui saat membuat PDF.";

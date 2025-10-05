@@ -73,6 +73,11 @@ export default function Index() {
       if (data && data.success && data.processedHtml) {
         toast.success(`Konten dokumen ${format.toUpperCase()} berhasil dibuat!`);
         
+        const sanitizedFilename = `${letter.letterType}_${letter.level}_${letter.employeeId}_${letter.employeeName}`
+          .replace(/ /g, '_') // Ganti spasi dengan underscore
+          .replace(/\//g, '-') // Ganti slash dengan hyphen
+          .replace(/[^a-zA-Z0-9_.-]/g, ''); // Hapus karakter khusus lainnya
+
         if (format === 'pdf') {
           console.log("Generating PDF with processed HTML:", data.processedHtml);
           generatePdfFromTemplate(letter, data.processedHtml);
@@ -82,7 +87,7 @@ export default function Index() {
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.setAttribute('download', `Surat_${letter.letterType}_${letter.employeeName}.doc`);
+          link.setAttribute('download', `${sanitizedFilename}.doc`);
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
