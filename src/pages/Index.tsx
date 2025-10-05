@@ -1,27 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Letter } from "@/types/letter";
 import { snakeToCamelCase } from "@/lib/utils";
-import { generatePdfFromTemplate } from "@/utils/pdfGenerator"; // Import the PDF generator
+import { generatePdfFromTemplate } from "@/utils/pdfGenerator";
+import { DataTable } from "@/components/DataTable";
+import { getLetterColumns } from "@/components/Columns";
 
 export default function Index() {
   const [letters, setLetters] = useState<Letter[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [globalFilter, setGlobalFilter] = useState("");
 
   useEffect(() => {
     fetchLetters();
@@ -41,6 +33,19 @@ export default function Index() {
       setLetters(camelCaseLetters);
     }
     setLoading(false);
+  };
+
+  const handleDeleteLetter = async (id: string) => {
+    if (!window.confirm("Apakah Anda yakin ingin menghapus surat ini?")) {
+      return;
+    }
+    const { error } = await supabase.from("letters").delete().eq("id", id);
+    if (error) {
+      toast.error(`Gagal menghapus surat: ${error.message}`);
+    } else {
+      toast.success("Surat berhasil dihapus!");
+      fetchLetters(); // Refresh the list
+    }
   };
 
   const handleGenerateDocument = async (letter: Letter, format: 'word' | 'pdf') => {
@@ -102,11 +107,10 @@ export default function Index() {
     }
   };
 
-  const filteredLetters = letters.filter(
-    (letter) =>
-      (letter.employeeName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (letter.letterNumber || "").toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const columns = getLetterColumns({
+    onDeleteLetter: handleDeleteLetter,
+    onGenerateDocument: handleGenerateDocument,
+  });
 
   return (
     <div className="container mx-auto p-4">
@@ -116,58 +120,15 @@ export default function Index() {
           <CardDescription>Kelola dan hasilkan dokumen surat.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col md:flex-row gap-4 mb-4">
-            <Input
-              placeholder="Cari berdasarkan nama atau nomor surat..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="max-w-sm"
-            />
-          </div>
           {loading ? (
             <p>Memuat surat...</p>
-          ) : filteredLetters.length === 0 ? (
-            <p>Tidak ada surat yang ditemukan.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nomor Surat</TableHead>
-                    <TableHead>Nama Karyawan</TableHead>
-                    <TableHead>Jenis Surat</TableHead>
-                    <TableHead>Tanggal Dikeluarkan</TableHead>
-                    <TableHead className="text-right">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredLetters.map((letter) => (
-                    <TableRow key={letter.id}>
-                      <TableCell className="font-medium">{letter.letterNumber}</TableCell>
-                      <TableCell>{letter.employeeName}</TableCell>
-                      <TableCell>{letter.letterType}</TableCell>
-                      <TableCell>{new Date(letter.dateIssued).toLocaleDateString()}</TableCell>
-                      <TableCell className="text-right space-x-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleGenerateDocument(letter, 'word')}
-                        >
-                          Download Word
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleGenerateDocument(letter, 'pdf')}
-                        >
-                          Download PDF
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+            <DataTable
+              columns={columns}
+              data={letters}
+              globalFilter={globalFilter}
+              setGlobalFilter={setGlobalFilter}
+            />
           )}
         </CardContent>
       </Card>

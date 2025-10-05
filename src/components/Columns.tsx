@@ -12,8 +12,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
+import { format, parseISO } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 
-export const columns = (handleDelete: (id: string) => void): ColumnDef<Letter>[] => [
+const formatDate = (dateString: string) => {
+  if (!dateString) return "-";
+  try {
+    return format(parseISO(dateString), "dd MMMM yyyy", { locale: idLocale });
+  } catch (error) {
+    return dateString;
+  }
+};
+
+interface LetterActions {
+  onDeleteLetter: (id: string) => void;
+  onGenerateDocument: (letter: Letter, format: 'word' | 'pdf') => void;
+}
+
+export const getLetterColumns = ({ onDeleteLetter, onGenerateDocument }: LetterActions): ColumnDef<Letter>[] => [
   {
     accessorKey: "letterNumber",
     header: "Nomor Surat",
@@ -21,6 +37,14 @@ export const columns = (handleDelete: (id: string) => void): ColumnDef<Letter>[]
   {
     accessorKey: "employeeName",
     header: "Nama Karyawan",
+  },
+  {
+    accessorKey: "employeeId",
+    header: "ID Karyawan",
+  },
+  {
+    accessorKey: "position",
+    header: "Jabatan",
   },
   {
     accessorKey: "department",
@@ -35,12 +59,47 @@ export const columns = (handleDelete: (id: string) => void): ColumnDef<Letter>[]
     header: "Tingkatan",
   },
   {
+    accessorKey: "reason",
+    header: "Alasan",
+  },
+  {
     accessorKey: "dateIssued",
     header: "Tanggal Dikeluarkan",
+    cell: ({ row }) => formatDate(row.original.dateIssued),
+  },
+  {
+    accessorKey: "validityPeriod",
+    header: "Masa Berlaku",
   },
   {
     accessorKey: "endDate",
     header: "Tanggal Selesai",
+    cell: ({ row }) => formatDate(row.original.endDate),
+  },
+  {
+    accessorKey: "basis",
+    header: "Dasar",
+    cell: ({ row }) => row.original.basis || "-",
+  },
+  {
+    accessorKey: "considerations",
+    header: "Menimbang & Mengingat",
+    cell: ({ row }) => row.original.considerations || "-",
+  },
+  {
+    accessorKey: "superiorName",
+    header: "Nama Atasan",
+    cell: ({ row }) => row.original.superiorName || "-",
+  },
+  {
+    accessorKey: "superiorPosition",
+    header: "Jabatan Atasan",
+    cell: ({ row }) => row.original.superiorPosition || "-",
+  },
+  {
+    accessorKey: "location",
+    header: "Lokasi Dibuat",
+    cell: ({ row }) => row.original.location || "-",
   },
   {
     id: "actions",
@@ -63,9 +122,16 @@ export const columns = (handleDelete: (id: string) => void): ColumnDef<Letter>[]
               Salin ID Surat
             </DropdownMenuItem>
             <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => onGenerateDocument(letter, 'word')}>
+              Unduh Word
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onGenerateDocument(letter, 'pdf')}>
+              Unduh PDF
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-red-600"
-              onClick={() => handleDelete(letter.id)}
+              onClick={() => onDeleteLetter(letter.id)}
             >
               Hapus
             </DropdownMenuItem>
