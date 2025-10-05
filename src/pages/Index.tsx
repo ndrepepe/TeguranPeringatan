@@ -169,8 +169,7 @@ const Index = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Manajemen Surat Karyawan</h1>
+      <div className="flex justify-end items-center">
         <div className="flex gap-2">
           <AddLetterDialog onLetterAdded={handleAddLetter} />
           <ImportExport onLettersImported={fetchLetters} />
