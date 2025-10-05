@@ -1,3 +1,4 @@
+import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -69,20 +70,55 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       position: "",
       department: "",
       letterType: LetterType.WARNING,
-      level: LetterLevel.LIGHT,
+      level: LetterLevel.WARNING_1, // Default level for Warning
       reason: "",
       dateIssued: new Date().toISOString().split("T")[0], // Default to current date
       validityPeriod: ValidityPeriod.ONE_MONTH,
     },
   });
 
+  const letterType = form.watch("letterType");
+
+  React.useEffect(() => {
+    // Reset level if letterType changes and current level is not valid for new type
+    if (letterType === LetterType.WARNING) {
+      const currentLevel = form.getValues("level");
+      if (currentLevel !== LetterLevel.WARNING_1 && currentLevel !== LetterLevel.WARNING_2) {
+        form.setValue("level", LetterLevel.WARNING_1);
+      }
+    } else if (letterType === LetterType.REPRIMAND) {
+      const currentLevel = form.getValues("level");
+      if (currentLevel !== LetterLevel.REPRIMAND_1 && currentLevel !== LetterLevel.REPRIMAND_2 && currentLevel !== LetterLevel.REPRIMAND_3) {
+        form.setValue("level", LetterLevel.REPRIMAND_1);
+      }
+    }
+  }, [letterType, form]);
+
+  const getLevelOptions = () => {
+    if (letterType === LetterType.WARNING) {
+      return [LetterLevel.WARNING_1, LetterLevel.WARNING_2];
+    } else if (letterType === LetterType.REPRIMAND) {
+      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2, LetterLevel.REPRIMAND_3];
+    }
+    return [];
+  };
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     const newLetter: Letter = {
-      id: crypto.randomUUID(), // Generate a unique ID
-      ...(values as Omit<Letter, 'id'>), // Cast values to ensure all properties match Letter type except 'id'
+      id: crypto.randomUUID(),
+      ...(values as Omit<Letter, 'id'>),
     };
     onAddLetter(newLetter);
-    form.reset();
+    form.reset({
+      ...form.getValues(), // Keep current values for letterType, etc.
+      letterNumber: "",
+      employeeName: "",
+      employeeId: "",
+      position: "",
+      department: "",
+      reason: "",
+      dateIssued: new Date().toISOString().split("T")[0],
+    });
     toast.success("Surat berhasil ditambahkan!");
   }
 
@@ -184,14 +220,14 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Tingkatan Surat</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih tingkatan surat" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {Object.values(LetterLevel).map((level) => (
+                  {getLevelOptions().map((level) => (
                     <SelectItem key={level} value={level}>
                       {level}
                     </SelectItem>

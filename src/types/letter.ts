@@ -4,9 +4,11 @@ export enum LetterType {
 }
 
 export enum LetterLevel {
-  LIGHT = "Ringan",
-  MEDIUM = "Sedang",
-  SEVERE = "Berat",
+  WARNING_1 = "Teguran 1",
+  WARNING_2 = "Teguran 2",
+  REPRIMAND_1 = "Peringatan 1",
+  REPRIMAND_2 = "Peringatan 2",
+  REPRIMAND_3 = "Peringatan 3",
 }
 
 export enum ValidityPeriod {
