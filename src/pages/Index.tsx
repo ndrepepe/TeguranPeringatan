@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Letter } from "@/types/letter"; // Assuming you have a Letter type defined
+import { Letter } from "@/types/letter";
+import { snakeToCamelCase } from "@/lib/utils"; // Import utility function
 
 export default function Index() {
   const [letters, setLetters] = useState<Letter[]>([]);
@@ -35,7 +36,9 @@ export default function Index() {
     if (error) {
       toast.error(`Gagal memuat surat: ${error.message}`);
     } else {
-      setLetters(data || []);
+      // Transform snake_case data from Supabase to camelCase for the Letter type
+      const camelCaseLetters = (data || []).map(item => snakeToCamelCase<Letter>(item));
+      setLetters(camelCaseLetters);
     }
     setLoading(false);
   };
