@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Table,
   TableBody,
@@ -8,71 +10,106 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Letter } from "@/types/letter";
-import { FileText } from "lucide-react";
+import { generateLetterContent } from "@/utils/letterContentGenerator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Badge } from "./ui/badge";
 
 interface LetterTableProps {
   letters: Letter[];
+  onDeleteLetter: (id: string) => void;
   onGeneratePdf: (letter: Letter) => void;
 }
 
-export function LetterTable({ letters, onGeneratePdf }: LetterTableProps) {
+export function LetterTable({ letters, onDeleteLetter, onGeneratePdf }: LetterTableProps) {
   return (
-    <div className="rounded-md border">
+    <div className="border rounded-lg overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Nomer Surat</TableHead>
             <TableHead>Nama Karyawan</TableHead>
-            <TableHead>ID Karyawan</TableHead>
-            <TableHead>Jabatan</TableHead>
-            <TableHead>Departemen</TableHead>
             <TableHead>Jenis Surat</TableHead>
             <TableHead>Tingkatan</TableHead>
-            <TableHead>Alasan</TableHead>
             <TableHead>Tanggal Dikeluarkan</TableHead>
-            <TableHead>Masa Berlaku</TableHead>
-            <TableHead>Tanggal Selesai</TableHead>
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {letters.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={12} className="h-24 text-center">
-                Belum ada surat yang dicatat.
+          {letters.map((letter) => (
+            <TableRow key={letter.id}>
+              <TableCell className="font-medium">{letter.employeeName}</TableCell>
+              <TableCell>
+                <Badge variant={letter.letterType === "Peringatan" ? "destructive" : "secondary"}>
+                  {letter.letterType}
+                </Badge>
+              </TableCell>
+              <TableCell>{letter.level}</TableCell>
+              <TableCell>{letter.dateIssued}</TableCell>
+              <TableCell className="text-right space-x-2">
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      Pratinjau
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px]">
+                    <DialogHeader>
+                      <DialogTitle>Pratinjau Surat</DialogTitle>
+                      <DialogDescription>
+                        Ini adalah pratinjau teks dari surat yang akan dibuat.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <pre className="mt-4 whitespace-pre-wrap text-sm bg-gray-100 p-4 rounded-md">
+                      {generateLetterContent(letter)}
+                    </pre>
+                  </DialogContent>
+                </Dialog>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onGeneratePdf(letter)}
+                >
+                  PDF
+                </Button>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="destructive" size="sm">
+                      Hapus
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Konfirmasi Penghapusan</DialogTitle>
+                      <DialogDescription>
+                        Apakah Anda yakin ingin menghapus surat untuk {letter.employeeName}? Tindakan ini tidak dapat dibatalkan.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button variant="outline">Batal</Button>
+                      </DialogClose>
+                      <DialogClose asChild>
+                        <Button
+                          variant="destructive"
+                          onClick={() => onDeleteLetter(letter.id)}
+                        >
+                          Hapus
+                        </Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </TableCell>
             </TableRow>
-          ) : (
-            letters.map((letter) => (
-              <TableRow key={letter.id}>
-                <TableCell>{letter.letterNumber}</TableCell>
-                <TableCell className="font-medium">
-                  {letter.employeeName}
-                </TableCell>
-                <TableCell>{letter.employeeId}</TableCell>
-                <TableCell>{letter.position}</TableCell>
-                <TableCell>{letter.department}</TableCell>
-                <TableCell>{letter.letterType}</TableCell>
-                <TableCell>{letter.level}</TableCell>
-                <TableCell className="max-w-xs truncate">
-                  {letter.reason}
-                </TableCell>
-                <TableCell>{letter.dateIssued}</TableCell>
-                <TableCell>{letter.validityPeriod}</TableCell>
-                <TableCell>{letter.endDate}</TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onGeneratePdf(letter)}
-                  >
-                    <FileText className="mr-2 h-4 w-4" />
-                    PDF
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
+          ))}
         </TableBody>
       </Table>
     </div>

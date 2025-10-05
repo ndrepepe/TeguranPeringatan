@@ -1,115 +1,98 @@
 "use client";
 
-import React from "react";
-import { Letter } from "@/types/letter";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Letter, LetterType } from "@/types/letter";
 import { LetterForm } from "@/components/LetterForm";
 import { LetterTable } from "@/components/LetterTable";
-import { DownloadTemplateButton } from "@/components/DownloadTemplateButton";
-import { BulkUploadForm } from "@/components/BulkUploadForm";
+import { ImportExport } from "@/components/ImportExport";
 import { toast } from "sonner";
-import { useSupabase } from "@/integrations/supabase/supabaseContext";
-import { camelToSnakeCase, snakeToCamelCase } from "@/lib/utils";
-import { LetterPreviewDialog } from "@/components/LetterPreviewDialog"; // Import the new dialog component
+import { generatePdfFromTemplate } from "@/utils/pdfGenerator";
 
-export default function IndexPage() {
-  const { supabase } = useSupabase();
-  const [letters, setLetters] = React.useState<Letter[]>([]);
-  const [loading, setLoading] = React.useState(true);
-  const [isPreviewDialogOpen, setIsPreviewDialogOpen] = React.useState(false);
-  const [selectedLetterForPreview, setSelectedLetterForPreview] = React.useState<Letter | null>(null);
+export interface LetterTemplates {
+  [LetterType.WARNING]: string;
+  [LetterType.REPRIMAND]: string;
+}
 
-  React.useEffect(() => {
+export default function Index() {
+  const [letters, setLetters] = useState<Letter[]>([]);
+  const [templates, setTemplates] = useState<LetterTemplates | null>(null);
+
+  useEffect(() => {
     fetchLetters();
+    fetchTemplates();
   }, []);
 
   const fetchLetters = async () => {
-    setLoading(true);
-    const { data, error } = await supabase.from("letters").select("*");
+    const { data, error } = await supabase.from("letters").select("*").order("created_at", { ascending: false });
     if (error) {
-      console.error("Error fetching letters:", error);
-      toast.error("Gagal memuat surat dari database.");
+      toast.error("Gagal memuat data surat: " + error.message);
     } else {
-      const camelCaseData = (data || []).map(item => snakeToCamelCase<Letter>(item));
-      setLetters(camelCaseData);
+      setLetters(data as Letter[]);
     }
-    setLoading(false);
   };
 
-  const handleAddLetter = async (newLetter: Letter) => {
-    const snakeCaseLetter = camelToSnakeCase(newLetter);
-    const { data, error } = await supabase.from("letters").insert([snakeCaseLetter]).select();
+  const fetchTemplates = async () => {
+    const { data, error } = await supabase.from("letter_templates").select("*");
     if (error) {
-      console.error("Error adding letter:", error);
-      toast.error("Gagal menambahkan surat ke database.");
-    } else if (data && data.length > 0) {
-      setLetters((prevLetters) => [...prevLetters, snakeToCamelCase<Letter>(data[0])]);
+      toast.error("Gagal memuat template surat: " + error.message);
+    } else {
+      const loadedTemplates = data.reduce((acc, template) => {
+        acc[template.letter_type] = template.template_html;
+        return acc;
+      }, {} as LetterTemplates);
+      setTemplates(loadedTemplates);
+    }
+  };
+
+  const handleAddLetter = async (letter: Letter) => {
+    const { data, error } = await supabase.from("letters").insert([letter]).select();
+    if (error) {
+      toast.error("Gagal menambahkan surat: " + error.message);
+    } else if (data) {
+      setLetters([data[0] as Letter, ...letters]);
       toast.success("Surat berhasil ditambahkan!");
     }
   };
 
-  const handleAddLetters = async (newLetters: Letter[]) => {
-    const snakeCaseLetters = newLetters.map(letter => camelToSnakeCase(letter));
-    const { data, error } = await supabase.from("letters").insert(snakeCaseLetters).select();
+  const handleDeleteLetter = async (id: string) => {
+    const { error } = await supabase.from("letters").delete().eq("id", id);
     if (error) {
-      console.error("Error adding bulk letters:", error);
-      toast.error("Gagal menambahkan beberapa surat ke database.");
-    } else if (data && data.length > 0) {
-      const camelCaseAddedLetters = data.map(item => snakeToCamelCase<Letter>(item));
-      setLetters((prevLetters) => [...prevLetters, ...camelCaseAddedLetters]);
-      toast.success(`${data.length} surat berhasil ditambahkan dari Excel.`);
+      toast.error("Gagal menghapus surat: " + error.message);
+    } else {
+      setLetters(letters.filter((l) => l.id !== id));
+      toast.success("Surat berhasil dihapus.");
     }
   };
 
   const handleGeneratePdf = (letter: Letter) => {
-    setSelectedLetterForPreview(letter);
-    setIsPreviewDialogOpen(true);
-  };
-
-  const handleClosePreviewDialog = () => {
-    setIsPreviewDialogOpen(false);
-    setSelectedLetterForPreview(null);
-  };
-
-  // Placeholder for actual PDF download logic
-  const handleDownloadPdf = (letter: Letter) => {
-    console.log("Downloading PDF for:", letter);
-    // In a real application, you would generate and download the PDF here.
-    // This might involve a server-side function or a client-side library like jsPDF.
-    toast.info(`Membangkitkan PDF untuk surat Nomer: ${letter.letterNumber}`);
+    if (!templates) {
+      toast.error("Template belum dimuat. Silakan coba lagi.");
+      return;
+    }
+    const templateHtml = templates[letter.letterType];
+    if (!templateHtml) {
+      toast.error(`Template untuk ${letter.letterType} tidak ditemukan.`);
+      return;
+    }
+    generatePdfFromTemplate(letter, templateHtml);
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-3xl font-bold text-center mb-8">
-        Aplikasi Pencatatan Surat Karyawan
-      </h1>
-
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Tambah Surat Baru</h2>
-        <LetterForm onAddLetter={handleAddLetter} />
+    <div className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8 lg:grid-cols-3 xl:grid-cols-3">
+      <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-1">
+        <div className="sticky top-4">
+          <LetterForm onAddLetter={handleAddLetter} />
+          <ImportExport onLettersImported={fetchLetters} />
+        </div>
       </div>
-
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md space-y-4 mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Unggah Surat Massal</h2>
-        <DownloadTemplateButton />
-        <BulkUploadForm onAddLetters={handleAddLetters} />
+      <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
+        <LetterTable
+          letters={letters}
+          onDeleteLetter={handleDeleteLetter}
+          onGeneratePdf={handleGeneratePdf}
+        />
       </div>
-
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-        <h2 className="text-2xl font-semibold mb-4">Daftar Surat</h2>
-        {loading ? (
-          <p className="text-center">Memuat surat...</p>
-        ) : (
-          <LetterTable letters={letters} onGeneratePdf={handleGeneratePdf} />
-        )}
-      </div>
-
-      <LetterPreviewDialog
-        letter={selectedLetterForPreview}
-        isOpen={isPreviewDialogOpen}
-        onClose={handleClosePreviewDialog}
-        onDownloadPdf={handleDownloadPdf}
-      />
     </div>
   );
 }

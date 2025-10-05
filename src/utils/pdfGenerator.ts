@@ -1,0 +1,55 @@
+import { Letter } from "@/types/letter";
+import { format, parseISO } from "date-fns";
+import { id } from "date-fns/locale";
+import html2pdf from "html2pdf.js";
+
+const formatDate = (dateString: string) => {
+  if (!dateString) return "";
+  try {
+    return format(parseISO(dateString), "d MMMM yyyy", { locale: id });
+  } catch (error) {
+    return dateString;
+  }
+};
+
+export const generatePdfFromTemplate = (letter: Letter, templateHtml: string) => {
+  let processedHtml = templateHtml;
+
+  const levelText = letter.level.replace('Peringatan ', '').replace('Teguran ', '');
+  const levelNumber = levelText.replace('I', '1').replace('II', '2').replace('III', '3');
+
+  const placeholders = {
+    "{{letterNumber}}": letter.letterNumber,
+    "{{employeeName}}": letter.employeeName,
+    "{{employeeId}}": letter.employeeId,
+    "{{position}}": letter.position,
+    "{{department}}": letter.department,
+    "{{level}}": levelText,
+    "{{levelNumber}}": levelNumber,
+    "{{reason}}": letter.reason,
+    "{{dateIssued}}": formatDate(letter.dateIssued),
+    "{{validityPeriod}}": letter.validityPeriod,
+    "{{endDate}}": formatDate(letter.endDate),
+    "{{basis}}": letter.basis || "",
+    "{{superiorName}}": letter.superiorName || "",
+    "{{superiorPosition}}": letter.superiorPosition || "",
+    "{{location}}": letter.location || "",
+  };
+
+  for (const [key, value] of Object.entries(placeholders)) {
+    processedHtml = processedHtml.replace(new RegExp(key, "g"), value);
+  }
+
+  const element = document.createElement("div");
+  element.innerHTML = processedHtml;
+
+  const opt = {
+    margin: 1,
+    filename: `Surat_${letter.letterType}_${letter.employeeName}.pdf`,
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+  };
+
+  html2pdf().from(element).set(opt).save();
+};
