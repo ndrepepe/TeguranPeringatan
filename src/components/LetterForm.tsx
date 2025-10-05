@@ -61,7 +61,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       employeeName: "",
       employeeId: "",
       position: "",
-      department: Department.HRD,
+      department: Department.PRODUCTION, // Default ke Produksi
       letterType: LetterType.WARNING,
       level: LetterLevel.WARNING_1,
       reason: "",

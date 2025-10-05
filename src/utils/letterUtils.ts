@@ -54,14 +54,11 @@ export function toValidityPeriod(str: string): ValidityPeriod | undefined {
 
 export function toDepartment(str: string): Department | undefined {
   const normalizedStr = str.toLowerCase();
-  if (normalizedStr === "hrd") return Department.HRD;
-  if (normalizedStr === "finance") return Department.FINANCE;
-  if (normalizedStr === "it") return Department.IT;
-  if (normalizedStr === "marketing") return Department.MARKETING;
-  if (normalizedStr === "operations") return Department.OPERATIONS;
   if (normalizedStr === "produksi") return Department.PRODUCTION;
+  if (normalizedStr === "keuangan") return Department.FINANCE;
   if (normalizedStr === "penerbitan") return Department.PUBLISHING;
   if (normalizedStr === "personalia dan umum") return Department.HR_GENERAL;
+  if (normalizedStr === "pemasaran") return Department.MARKETING;
   return undefined;
 }
 

@@ -14,14 +14,11 @@ export enum LetterLevel {
 }
 
 export enum Department {
-  HRD = "HRD",
-  FINANCE = "Finance",
-  IT = "IT",
-  MARKETING = "Marketing",
-  OPERATIONS = "Operations",
   PRODUCTION = "Produksi",
+  FINANCE = "Keuangan",
   PUBLISHING = "Penerbitan",
   HR_GENERAL = "Personalia dan Umum",
+  MARKETING = "Pemasaran",
   // Tambahkan departemen lain jika diperlukan
 }
 

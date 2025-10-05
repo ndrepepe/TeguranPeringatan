@@ -2,7 +2,7 @@ import { saveAs } from 'file-saver';
 import { LetterType, LetterLevel, Department, ValidityPeriod } from '@/types/letter';
 import { toast } from 'sonner';
 import * as XLSX from 'xlsx';
-import { Button } from '@/components/ui/button'; // Import Button component
+import { Button } from '@/components/ui/button';
 
 export function DownloadTemplateButton() {
   const handleDownload = () => {
