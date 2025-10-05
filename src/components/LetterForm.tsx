@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Letter, LetterType, LetterLevel, ValidityPeriod } from "@/types/letter";
 import { toast } from "sonner";
+import { addMonths, parseISO, format } from "date-fns"; // Import date-fns
 
 const formSchema = z.object({
   letterNumber: z.string().min(1, {
@@ -73,12 +74,12 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       level: LetterLevel.WARNING_1,
       reason: "",
       dateIssued: new Date().toISOString().split("T")[0],
-      validityPeriod: ValidityPeriod.THREE_MONTHS, // Default for Warning
+      validityPeriod: ValidityPeriod.THREE_MONTHS,
     },
   });
 
   const letterType = form.watch("letterType");
-  const validityPeriod = form.watch("validityPeriod"); // Watch validityPeriod to ensure UI updates
+  const validityPeriod = form.watch("validityPeriod");
 
   React.useEffect(() => {
     // Reset level if letterType changes and current level is not valid for new type
@@ -112,14 +113,41 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
     return [];
   };
 
+  // Helper function to calculate end date
+  const calculateEndDate = (dateIssued: string, period: ValidityPeriod): string => {
+    const startDate = parseISO(dateIssued);
+    let monthsToAdd = 0;
+    switch (period) {
+      case ValidityPeriod.ONE_MONTH:
+        monthsToAdd = 1;
+        break;
+      case ValidityPeriod.THREE_MONTHS:
+        monthsToAdd = 3;
+        break;
+      case ValidityPeriod.SIX_MONTHS:
+        monthsToAdd = 6;
+        break;
+      case ValidityPeriod.ONE_YEAR:
+        monthsToAdd = 12;
+        break;
+      default:
+        monthsToAdd = 0;
+    }
+    const endDate = addMonths(startDate, monthsToAdd);
+    return format(endDate, 'yyyy-MM-dd');
+  };
+
   function onSubmit(values: z.infer<typeof formSchema>) {
+    const calculatedEndDate = calculateEndDate(values.dateIssued, values.validityPeriod);
+
     const newLetter: Letter = {
       id: crypto.randomUUID(),
-      ...(values as Omit<Letter, 'id'>),
+      ...values,
+      endDate: calculatedEndDate, // Add the calculated end date
     };
     onAddLetter(newLetter);
     form.reset({
-      ...form.getValues(), // Keep current values for letterType, etc.
+      ...form.getValues(),
       letterNumber: "",
       employeeName: "",
       employeeId: "",

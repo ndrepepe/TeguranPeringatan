@@ -30,4 +30,5 @@ export interface Letter {
   reason: string;
   dateIssued: string; // Format YYYY-MM-DD
   validityPeriod: ValidityPeriod; // Masa Berlaku Surat
+  endDate: string; // Tanggal Selesai (dihitung otomatis)
 }

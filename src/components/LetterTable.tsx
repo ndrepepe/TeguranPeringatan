@@ -29,15 +29,16 @@ export function LetterTable({ letters, onGeneratePdf }: LetterTableProps) {
             <TableHead>Jenis Surat</TableHead>
             <TableHead>Tingkatan</TableHead>
             <TableHead>Alasan</TableHead>
-            <TableHead>Tanggal</TableHead>
+            <TableHead>Tanggal Dikeluarkan</TableHead>
             <TableHead>Masa Berlaku</TableHead>
+            <TableHead>Tanggal Selesai</TableHead> {/* New column */}
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {letters.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={11} className="h-24 text-center">
+              <TableCell colSpan={12} className="h-24 text-center"> {/* Updated colspan */}
                 Belum ada surat yang dicatat.
               </TableCell>
             </TableRow>
@@ -58,6 +59,7 @@ export function LetterTable({ letters, onGeneratePdf }: LetterTableProps) {
                 </TableCell>
                 <TableCell>{letter.dateIssued}</TableCell>
                 <TableCell>{letter.validityPeriod}</TableCell>
+                <TableCell>{letter.endDate}</TableCell> {/* Display end date */}
                 <TableCell className="text-right">
                   <Button
                     variant="outline"
