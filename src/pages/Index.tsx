@@ -81,14 +81,8 @@ export default function Index() {
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-1">
-          <LetterForm onAddLetter={handleAddLetter} />
-        </div>
-        <div className="lg:col-span-1">
-          <ImportExport onLettersImported={fetchLetters} />
-        </div>
-      </div>
+      <LetterForm onAddLetter={handleAddLetter} />
+      <ImportExport onLettersImported={fetchLetters} />
       <Card>
         <CardHeader>
           <CardTitle>Daftar Surat</CardTitle>
