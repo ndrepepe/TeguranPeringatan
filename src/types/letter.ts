@@ -1,34 +1,7 @@
-export enum LetterType {
-  WARNING = "Peringatan", // Surat Peringatan
-  REPRIMAND = "Teguran", // Surat Teguran
-}
-
-export enum LetterLevel {
-  REPRIMAND_1 = "Teguran I",
-  REPRIMAND_2 = "Teguran II",
-  REPRIMAND_3 = "Teguran III",
-  WARNING_1 = "Peringatan I",
-  WARNING_2 = "Peringatan II",
-  WARNING_3 = "Peringatan III",
-  // Tambahkan tingkatan lain jika diperlukan
-}
-
-export enum Department {
-  PRODUCTION = "Produksi",
-  FINANCE = "Keuangan",
-  PUBLISHING = "Penerbitan",
-  HR_GENERAL = "Personalia dan Umum",
-  MARKETING = "Pemasaran",
-  // Tambahkan departemen lain jika diperlukan
-}
-
-export enum ValidityPeriod {
-  ONE_MONTH = "1 Bulan",
-  THREE_MONTHS = "3 Bulan",
-  SIX_MONTHS = "6 Bulan",
-  ONE_YEAR = "1 Tahun",
-  // Tambahkan periode lain jika diperlukan
-}
+export type Department = "IT" | "HR" | "Finance" | "Marketing" | "Operations";
+export type LetterType = "SP1" | "SP2" | "SP3" | "SK1" | "SK2" | "SK3" | "Promosi" | "Demosi" | "Mutasi";
+export type LetterLevel = "Staff" | "Supervisor" | "Manager" | "Director";
+export type ValidityPeriod = "1 Bulan" | "3 Bulan" | "6 Bulan" | "1 Tahun";
 
 export interface Letter {
   id: string;
@@ -43,10 +16,10 @@ export interface Letter {
   dateIssued: string;
   validityPeriod: ValidityPeriod;
   endDate: string;
+  created_at: string;
   basis?: string;
   considerations?: string;
   superiorName?: string;
   superiorPosition?: string;
   location?: string;
-  createdAt?: string;
 }
