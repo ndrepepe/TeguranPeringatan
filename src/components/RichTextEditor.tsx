@@ -28,6 +28,7 @@ const RichTextEditor = forwardRef<ReactQuill, RichTextEditorProps>(
         ['table'], // Menambahkan tombol tabel ke toolbar
         ['clean']
       ],
+      table: true, // Pastikan modul tabel diaktifkan
       'better-table': {
         operationMenu: {
           items: {
