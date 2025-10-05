@@ -50,10 +50,10 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface AddLetterFormProps {
-  onLetterAdded: () => void;
+  onSave: () => void;
 }
 
-export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
+export function AddLetterForm({ onSave }: AddLetterFormProps) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -79,10 +79,10 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
   useEffect(() => {
     form.resetField("level", { defaultValue: undefined });
 
-    if (letterType === LetterType.REPRIMAND) {
-      form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
-    } else if (letterType === LetterType.WARNING) {
-      form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
+    if (letterType === LetterType.Reprimand) { // Diperbarui
+      form.setValue("validityPeriod", ValidityPeriod.ThreeMonths); // Diperbarui
+    } else if (letterType === LetterType.Warning) { // Diperbarui
+      form.setValue("validityPeriod", ValidityPeriod.SixMonths); // Diperbarui
     } else {
       form.resetField("validityPeriod", { defaultValue: undefined });
     }
@@ -98,11 +98,11 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
   }, [dateIssued, validityPeriod, form]);
 
   const getLevelOptions = () => {
-    if (letterType === LetterType.REPRIMAND) {
-      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
+    if (letterType === LetterType.Reprimand) { // Diperbarui
+      return [LetterLevel.Reprimand1, LetterLevel.Reprimand2]; // Diperbarui
     }
-    if (letterType === LetterType.WARNING) {
-      return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
+    if (letterType === LetterType.Warning) { // Diperbarui
+      return [LetterLevel.Warning1, LetterLevel.Warning2, LetterLevel.Warning3]; // Diperbarui
     }
     return [];
   };
@@ -116,7 +116,7 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
     } else {
       toast.success("Surat berhasil ditambahkan!");
       form.reset();
-      onLetterAdded();
+      onSave();
     }
   }
 
