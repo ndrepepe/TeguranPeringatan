@@ -1,26 +1,20 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
-import { useNavigate, Navigate } from 'react-router-dom'; // Import Navigate
+import { Navigate } from 'react-router-dom';
 import { useSupabase } from '@/integrations/supabase/supabaseContext';
 
 const Login = () => {
-  const { supabase, session } = useSupabase();
-  // const navigate = useNavigate(); // Tidak lagi diperlukan untuk pengalihan langsung
-
-  // useEffect(() => {
-  //   if (session) {
-  //     navigate('/'); // Redirect ke home jika sudah login
-  //   }
-  // }, [session, navigate]);
+  const { supabase, session } = useSupabase(); // loading state is handled by SessionContextProvider
 
   if (session) {
-    // Jika sesi ada, segera alihkan ke home
     return <Navigate to="/" replace />;
   }
 
+  // At this point, SessionContextProvider has already ensured loading is false and session is null.
+  // So, supabase client should be available.
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
       <div className="w-full max-w-md bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
@@ -29,7 +23,7 @@ const Login = () => {
         </h2>
         <Auth
           supabaseClient={supabase}
-          providers={[]} // Tidak ada penyedia pihak ketiga kecuali ditentukan
+          providers={[]}
           appearance={{
             theme: ThemeSupa,
             variables: {
@@ -41,8 +35,8 @@ const Login = () => {
               },
             },
           }}
-          theme="light" // Gunakan tema terang
-          redirectTo={window.location.origin + '/'} // Redirect ke home setelah login
+          theme="light"
+          redirectTo={window.location.origin + '/'}
         />
       </div>
     </div>

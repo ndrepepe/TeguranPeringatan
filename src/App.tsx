@@ -14,7 +14,7 @@ const queryClient = new QueryClient();
 
 // Komponen App utama
 const App = () => (
-  <div> {/* Mengganti fragment dengan div */}
+  <div>
     <Toaster />
     <Sonner />
     <QueryClientProvider client={queryClient}>
@@ -31,12 +31,8 @@ const App = () => (
 
 // Komponen untuk menangani rute yang membutuhkan autentikasi
 const AuthRoutes = () => {
-  const { loading } = useSupabase();
-
-  if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Memuat rute...</div>;
-  }
-
+  // Pemeriksaan loading dipindahkan sepenuhnya ke SessionContextProvider dan ProtectedContentWrapper
+  // AuthRoutes akan dirender hanya setelah SessionContextProvider selesai memuat.
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
