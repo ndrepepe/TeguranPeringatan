@@ -1,33 +1,25 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
-import { useSupabase } from "@/integrations/supabase/supabaseContext";
-import { Letter, Department, LetterType } from "@/types/letter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DataTable } from "@/components/DataTable";
-import { columns } from "@/components/Columns";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { snakeToCamelCase } from "@/lib/utils";
+import { Letter } from "@/types/letter"; // Assuming you have a Letter type defined
 
-export default function IndexPage() {
-  const { supabase } = useSupabase();
+export default function Index() {
   const [letters, setLetters] = useState<Letter[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [departmentFilter, setDepartmentFilter] = useState<string>("all");
-  const [letterTypeFilter, setLetterTypeFilter] = useState<string>("all");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchLetters();
@@ -41,102 +33,55 @@ export default function IndexPage() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("Error fetching letters:", error);
-      toast.error("Gagal memuat data surat.");
-    } else if (data) {
-      const camelCaseData = data.map((letter) => snakeToCamelCase<Letter>(letter));
-      setLetters(camelCaseData);
+      toast.error(`Gagal memuat surat: ${error.message}`);
+    } else {
+      setLetters(data || []);
     }
     setLoading(false);
   };
 
-  const filteredLetters = useMemo(() => {
-    return letters.filter((letter) => {
-      const matchesSearch =
-        (letter.employeeName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (letter.letterNumber || "").toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesDept =
-        departmentFilter === "all" || letter.department === departmentFilter;
-      const matchesType =
-        letterTypeFilter === "all" || letter.letterType === letterTypeFilter;
-      return matchesSearch && matchesDept && matchesType;
-    });
-  }, [letters, searchTerm, departmentFilter, letterTypeFilter]);
+  const handleGenerateDocument = async (letterId: string, format: 'word' | 'pdf') => {
+    toast.info(`Mulai membuat dokumen ${format.toUpperCase()} untuk surat ${letterId}...`);
+    try {
+      const response = await supabase.functions.invoke('generate-document', {
+        body: { letterId, format },
+      });
 
-  const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("letters").delete().eq("id", id);
-    if (error) {
-      toast.error("Gagal menghapus surat.");
-      console.error("Error deleting letter:", error);
-    } else {
-      toast.success("Surat berhasil dihapus.");
-      fetchLetters(); // Refresh the list
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+
+      const { data, error: invokeError } = response;
+
+      if (invokeError) {
+        throw new Error(invokeError.message);
+      }
+
+      if (data && data.success) {
+        toast.success(`Dokumen ${format.toUpperCase()} berhasil dibuat!`);
+        // In a real scenario, you would redirect to data.fileUrl or trigger a download
+        window.open(data.fileUrl, '_blank');
+      } else {
+        toast.error(`Gagal membuat dokumen ${format.toUpperCase()}: ${data?.message || 'Unknown error'}`);
+      }
+    } catch (error) {
+      console.error("Error generating document:", error);
+      toast.error(`Terjadi kesalahan saat membuat dokumen ${format.toUpperCase()}.`);
     }
   };
 
-  const handleDownloadExcel = () => {
-    if (filteredLetters.length === 0) {
-      toast.info("Tidak ada data untuk diunduh.");
-      return;
-    }
-
-    const dataForExcel = filteredLetters.map((letter) => ({
-      "Nomor Surat": letter.letterNumber,
-      "Nama Karyawan": letter.employeeName,
-      "ID Karyawan": letter.employeeId,
-      Jabatan: letter.position,
-      Departemen: letter.department,
-      "Jenis Surat": letter.letterType,
-      Tingkatan: letter.level,
-      Alasan: letter.reason,
-      "Tanggal Dikeluarkan": letter.dateIssued,
-      "Masa Berlaku": letter.validityPeriod,
-      "Tanggal Selesai": letter.endDate,
-      "Dibuat Pada": letter.createdAt ? new Date(letter.createdAt).toLocaleDateString("id-ID") : "",
-      Dasar: letter.basis || "",
-      Pertimbangan: letter.considerations || "",
-      "Nama Atasan": letter.superiorName || "",
-      "Jabatan Atasan": letter.superiorPosition || "",
-      Lokasi: letter.location || "",
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(dataForExcel);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Daftar Surat");
-
-    const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-    const data = new Blob([excelBuffer], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
-    });
-
-    const fileName = `Daftar_Surat_${new Date().toISOString().split("T")[0]}.xlsx`;
-    saveAs(data, fileName);
-    toast.success("File Excel berhasil diunduh!");
-  };
-
-  const memoizedColumns = useMemo(() => columns(handleDelete), []);
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div>Memuat data...</div>
-      </div>
-    );
-  }
+  const filteredLetters = letters.filter(
+    (letter) =>
+      letter.employee_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      letter.letter_number.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="container mx-auto p-4">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">Sistem Manajemen Surat</h1>
-      </div>
-
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader>
           <CardTitle>Daftar Surat</CardTitle>
-          <Button onClick={handleDownloadExcel} variant="outline" size="sm">
-            <Download className="mr-2 h-4 w-4" />
-            Unduh Excel
-          </Button>
+          <CardDescription>Kelola dan hasilkan dokumen surat.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col md:flex-row gap-4 mb-4">
@@ -146,34 +91,52 @@ export default function IndexPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="max-w-sm"
             />
-            <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-              <SelectTrigger className="w-full md:w-[180px]">
-                <SelectValue placeholder="Filter Departemen" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Semua Departemen</SelectItem>
-                {Object.values(Department).map((dept) => (
-                  <SelectItem key={dept} value={dept}>
-                    {dept}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={letterTypeFilter} onValueChange={setLetterTypeFilter}>
-              <SelectTrigger className="w-full md:w-[180px]">
-                <SelectValue placeholder="Filter Jenis Surat" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Semua Jenis</SelectItem>
-                {Object.values(LetterType).map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {type}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
-          <DataTable columns={memoizedColumns} data={filteredLetters} />
+          {loading ? (
+            <p>Memuat surat...</p>
+          ) : filteredLetters.length === 0 ? (
+            <p>Tidak ada surat yang ditemukan.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nomor Surat</TableHead>
+                    <TableHead>Nama Karyawan</TableHead>
+                    <TableHead>Jenis Surat</TableHead>
+                    <TableHead>Tanggal Dikeluarkan</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredLetters.map((letter) => (
+                    <TableRow key={letter.id}>
+                      <TableCell className="font-medium">{letter.letter_number}</TableCell>
+                      <TableCell>{letter.employee_name}</TableCell>
+                      <TableCell>{letter.letter_type}</TableCell>
+                      <TableCell>{new Date(letter.date_issued).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-right space-x-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleGenerateDocument(letter.id, 'word')}
+                        >
+                          Generate Word
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleGenerateDocument(letter.id, 'pdf')}
+                        >
+                          Generate PDF
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
