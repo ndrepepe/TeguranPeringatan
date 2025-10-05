@@ -72,8 +72,8 @@ export default function Index() {
 
   const filteredLetters = letters.filter(
     (letter) =>
-      letter.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      letter.letterNumber.toLowerCase().includes(searchTerm.toLowerCase())
+      (letter.employeeName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (letter.letterNumber || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
