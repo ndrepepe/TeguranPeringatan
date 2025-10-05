@@ -7,7 +7,8 @@ import { LetterTable } from "@/components/LetterTable";
 import { DownloadTemplateButton } from "@/components/DownloadTemplateButton";
 import { BulkUploadForm } from "@/components/BulkUploadForm";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client"; // Import Supabase client
+import { supabase } from "@/integrations/supabase/client";
+import { camelToSnakeCase, snakeToCamelCase } from "@/lib/utils"; // Import utilities
 
 export default function IndexPage() {
   const [letters, setLetters] = React.useState<Letter[]>([]);
@@ -24,29 +25,34 @@ export default function IndexPage() {
       console.error("Error fetching letters:", error);
       toast.error("Gagal memuat surat dari database.");
     } else {
-      setLetters(data || []);
+      // Convert fetched data from snake_case to camelCase
+      const camelCaseData = (data || []).map(item => snakeToCamelCase<Letter>(item));
+      setLetters(camelCaseData);
     }
     setLoading(false);
   };
 
   const handleAddLetter = async (newLetter: Letter) => {
-    const { data, error } = await supabase.from("letters").insert([newLetter]).select();
+    const snakeCaseLetter = camelToSnakeCase(newLetter); // Convert to snake_case
+    const { data, error } = await supabase.from("letters").insert([snakeCaseLetter]).select();
     if (error) {
       console.error("Error adding letter:", error);
       toast.error("Gagal menambahkan surat ke database.");
     } else if (data && data.length > 0) {
-      setLetters((prevLetters) => [...prevLetters, data[0]]);
+      setLetters((prevLetters) => [...prevLetters, snakeToCamelCase<Letter>(data[0])]); // Convert back to camelCase for state
       toast.success("Surat berhasil ditambahkan!");
     }
   };
 
   const handleAddLetters = async (newLetters: Letter[]) => {
-    const { data, error } = await supabase.from("letters").insert(newLetters).select();
+    const snakeCaseLetters = newLetters.map(letter => camelToSnakeCase(letter)); // Convert each letter
+    const { data, error } = await supabase.from("letters").insert(snakeCaseLetters).select();
     if (error) {
       console.error("Error adding bulk letters:", error);
       toast.error("Gagal menambahkan beberapa surat ke database.");
     } else if (data && data.length > 0) {
-      setLetters((prevLetters) => [...prevLetters, ...data]);
+      const camelCaseAddedLetters = data.map(item => snakeToCamelCase<Letter>(item));
+      setLetters((prevLetters) => [...prevLetters, ...camelCaseAddedLetters]);
       toast.success(`${data.length} surat berhasil ditambahkan dari Excel.`);
     }
   };
