@@ -1,29 +1,33 @@
 export enum Department {
-  PRODUCTION = "Produksi",
-  FINANCE = "Keuangan",
-  PUBLISHING = "Penerbitan",
-  HR_GENERAL = "Personalia dan Umum",
-  MARKETING = "Pemasaran",
+  HR = "HR",
+  Finance = "Finance",
+  IT = "IT",
+  Marketing = "Marketing",
+  Operations = "Operations",
+  // Tambahkan departemen lain sesuai kebutuhan
 }
 
 export enum LetterType {
-  WARNING = "Peringatan",
-  REPRIMAND = "Teguran",
+  Warning = "Surat Peringatan",
+  Promotion = "Surat Promosi",
+  Termination = "Surat Pemutusan Hubungan Kerja",
+  // Tambahkan jenis surat lain sesuai kebutuhan
 }
 
 export enum LetterLevel {
-  REPRIMAND_1 = "Teguran I",
-  REPRIMAND_2 = "Teguran II",
-  WARNING_1 = "Peringatan I",
-  WARNING_2 = "Peringatan II",
-  WARNING_3 = "Peringatan III",
+  Level1 = "Level 1",
+  Level2 = "Level 2",
+  Level3 = "Level 3",
+  // Tambahkan tingkatan lain sesuai kebutuhan
 }
 
 export enum ValidityPeriod {
-  ONE_MONTH = "1 Bulan",
-  THREE_MONTHS = "3 Bulan",
-  SIX_MONTHS = "6 Bulan",
-  ONE_YEAR = "1 Tahun",
+  OneMonth = "1 Bulan",
+  ThreeMonths = "3 Bulan",
+  SixMonths = "6 Bulan",
+  OneYear = "1 Tahun",
+  Permanent = "Permanen",
+  // Tambahkan periode berlaku lain sesuai kebutuhan
 }
 
 export interface Letter {
@@ -39,7 +43,7 @@ export interface Letter {
   dateIssued: string;
   validityPeriod: ValidityPeriod;
   endDate: string;
-  createdAt?: string;
+  createdAt: string;
   basis?: string;
   considerations?: string;
   superiorName?: string;
