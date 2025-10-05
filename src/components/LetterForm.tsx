@@ -20,9 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Letter, LetterType, LetterLevel, ValidityPeriod } from "@/types/letter";
+import { Letter, LetterType, LetterLevel, ValidityPeriod, Department } from "@/types/letter";
 import { toast } from "sonner";
-import { addMonths, parseISO, format } from "date-fns"; // Import date-fns
+import { addMonths, parseISO, format } from "date-fns";
 
 const formSchema = z.object({
   letterNumber: z.string().min(1, {
@@ -37,8 +37,8 @@ const formSchema = z.object({
   position: z.string().min(2, {
     message: "Jabatan harus minimal 2 karakter.",
   }),
-  department: z.string().min(2, {
-    message: "Departemen harus minimal 2 karakter.",
+  department: z.nativeEnum(Department, {
+    message: "Pilih departemen.",
   }),
   letterType: z.nativeEnum(LetterType, {
     message: "Pilih jenis surat.",
@@ -69,7 +69,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       employeeName: "",
       employeeId: "",
       position: "",
-      department: "",
+      department: Department.PRODUCTION,
       letterType: LetterType.WARNING,
       level: LetterLevel.WARNING_1,
       reason: "",
@@ -82,13 +82,11 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
   const validityPeriod = form.watch("validityPeriod");
 
   React.useEffect(() => {
-    // Reset level if letterType changes and current level is not valid for new type
     if (letterType === LetterType.WARNING) {
       const currentLevel = form.getValues("level");
       if (currentLevel !== LetterLevel.WARNING_1 && currentLevel !== LetterLevel.WARNING_2) {
         form.setValue("level", LetterLevel.WARNING_1);
       }
-      // Set validity period for Warning
       if (validityPeriod !== ValidityPeriod.THREE_MONTHS) {
         form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
       }
@@ -97,7 +95,6 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       if (currentLevel !== LetterLevel.REPRIMAND_1 && currentLevel !== LetterLevel.REPRIMAND_2 && currentLevel !== LetterLevel.REPRIMAND_3) {
         form.setValue("level", LetterLevel.REPRIMAND_1);
       }
-      // Set validity period for Reprimand
       if (validityPeriod !== ValidityPeriod.SIX_MONTHS) {
         form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
       }
@@ -113,7 +110,6 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
     return [];
   };
 
-  // Helper function to calculate end date
   const calculateEndDate = (dateIssued: string, period: ValidityPeriod): string => {
     const startDate = parseISO(dateIssued);
     let monthsToAdd = 0;
@@ -142,8 +138,17 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
 
     const newLetter: Letter = {
       id: crypto.randomUUID(),
-      ...values,
-      endDate: calculatedEndDate, // Add the calculated end date
+      letterNumber: values.letterNumber,
+      employeeName: values.employeeName,
+      employeeId: values.employeeId,
+      position: values.position,
+      department: values.department,
+      letterType: values.letterType,
+      level: values.level,
+      reason: values.reason,
+      dateIssued: values.dateIssued,
+      validityPeriod: values.validityPeriod,
+      endDate: calculatedEndDate,
     };
     onAddLetter(newLetter);
     form.reset({
@@ -152,7 +157,6 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       employeeName: "",
       employeeId: "",
       position: "",
-      department: "",
       reason: "",
       dateIssued: new Date().toISOString().split("T")[0],
     });
@@ -220,9 +224,20 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Departemen</FormLabel>
-              <FormControl>
-                <Input placeholder="Masukkan departemen karyawan" {...field} />
-              </FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih departemen karyawan" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {Object.values(Department).map((dept) => (
+                    <SelectItem key={dept} value={dept}>
+                      {dept}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}

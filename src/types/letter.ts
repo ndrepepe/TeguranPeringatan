@@ -18,13 +18,21 @@ export enum ValidityPeriod {
   ONE_YEAR = "1 Tahun",
 }
 
+export enum Department {
+  PRODUCTION = "Produksi",
+  FINANCE = "Keuangan",
+  PUBLISHING = "Penerbitan",
+  HR_GENERAL = "Personalia dan Umum",
+  MARKETING = "Pemasaran",
+}
+
 export interface Letter {
   id: string;
   letterNumber: string; // Nomer Surat
   employeeName: string;
   employeeId: string;
   position: string; // Jabatan
-  department: string; // Departemen
+  department: Department; // Departemen
   letterType: LetterType;
   level: LetterLevel; // Tingkatan Surat
   reason: string;
