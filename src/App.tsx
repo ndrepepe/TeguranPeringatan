@@ -13,43 +13,28 @@ const queryClient = new QueryClient();
 
 // Komponen wrapper untuk menangani pengalihan untuk rute yang dilindungi
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { session, supabase } = useSupabase();
+  const { session, loading } = useSupabase(); // Menggunakan status loading dari konteks
   const navigate = useNavigate();
-  const [loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        navigate('/login', { replace: true }); // Use replace to avoid back button issues
-      }
-      setLoading(false);
-    };
-    checkSession();
+  useEffect(() => {
+    // Jika sesi sudah dimuat dan tidak ada sesi, alihkan ke halaman login
+    if (!loading && !session) {
+      navigate('/login', { replace: true });
+    }
+  }, [session, loading, navigate]);
 
-    const { data: { subscription } = {} } = supabase.auth.onAuthStateChange((_event, currentSession) => {
-      if (!currentSession) {
-        navigate('/login', { replace: true });
-      }
-    });
-
-    return () => {
-      if (subscription) {
-        subscription.unsubscribe();
-      }
-    };
-  }, [navigate, supabase]);
-
+  // Tampilkan indikator loading saat sesi Supabase sedang dimuat
   if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Memuat...</div>;
+    return <div className="flex items-center justify-center min-h-screen">Memuat autentikasi...</div>;
   }
 
-  // If not loading and no session, it means a redirect to /login has been initiated.
-  // Return a placeholder while the redirect completes.
+  // Jika tidak ada sesi setelah loading selesai, berarti sudah dialihkan atau akan dialihkan.
+  // Kembalikan null atau placeholder sederhana untuk menghindari rendering anak-anak sementara.
   if (!session) {
-    return <div className="flex items-center justify-center min-h-screen">Mengalihkan...</div>;
+    return <div className="flex items-center justify-center min-h-screen">Mengalihkan ke login...</div>;
   }
 
+  // Jika sesi ada dan loading selesai, render anak-anak
   return <>{children}</>;
 };
 

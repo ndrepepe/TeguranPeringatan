@@ -7,6 +7,7 @@ import { supabase } from './client';
 interface SupabaseContextType {
   supabase: SupabaseClient;
   session: Session | null;
+  loading: boolean; // Menambahkan status loading
 }
 
 const SupabaseContext = createContext<SupabaseContextType | undefined>(undefined);
@@ -29,12 +30,10 @@ export const SessionContextProvider: React.FC<{ children: React.ReactNode }> = (
     return () => subscription.unsubscribe();
   }, []);
 
-  if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Memuat autentikasi...</div>;
-  }
-
+  // Tidak perlu mengembalikan div loading di sini, karena ProtectedRoute akan menanganinya.
+  // Ini memastikan SessionContextProvider selalu mengembalikan children-nya atau provider.
   return (
-    <SupabaseContext.Provider value={{ supabase, session }}>
+    <SupabaseContext.Provider value={{ supabase, session, loading }}>
       {children}
     </SupabaseContext.Provider>
   );
