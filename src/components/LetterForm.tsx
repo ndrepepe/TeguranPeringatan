@@ -24,6 +24,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Letter, LetterType, LetterLevel, Department, ValidityPeriod } from "@/types/letter";
 import { letterSchema } from "@/utils/letterUtils";
+import { useEffect } from "react";
 
 interface LetterFormProps {
   onAddLetter: (letter: Letter) => void;
@@ -39,7 +40,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       position: "",
       department: Department.PRODUCTION,
       letterType: LetterType.WARNING,
-      level: LetterLevel.WARNING_1,
+      level: undefined, // Dikosongkan agar placeholder muncul
       reason: "",
       dateIssued: "",
       validityPeriod: ValidityPeriod.THREE_MONTHS,
@@ -53,6 +54,24 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
   });
 
   const selectedLetterType = form.watch("letterType");
+
+  // Reset pilihan 'Tingkatan' setiap kali 'Jenis Surat' berubah
+  useEffect(() => {
+    form.resetField("level");
+  }, [selectedLetterType, form]);
+
+  const getFilteredLevels = () => {
+    if (selectedLetterType === LetterType.WARNING) {
+      return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
+    }
+    if (selectedLetterType === LetterType.REPRIMAND) {
+      // Sesuai permintaan, hanya Teguran I dan II
+      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
+    }
+    return [];
+  };
+
+  const filteredLevels = getFilteredLevels();
 
   function onSubmit(values: z.infer<typeof letterSchema>) {
     onAddLetter(values as Letter);
@@ -226,14 +245,14 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Tingkatan</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} value={field.value || ""}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih tingkatan surat" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {Object.values(LetterLevel).map((level) => (
+                  {filteredLevels.map((level) => (
                     <SelectItem key={level} value={level}>
                       {level}
                     </SelectItem>
