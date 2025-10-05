@@ -3,8 +3,6 @@ import { useSupabase } from "@/integrations/supabase/supabaseContext";
 import { Letter } from "@/types/letter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LetterTable } from "@/components/LetterTable";
-import { AddLetterDialog } from "@/components/AddLetterDialog";
-import { ImportExport } from "@/components/ImportExport";
 import { toast } from "sonner";
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
@@ -22,6 +20,7 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { generatePdfFromTemplate } from "@/utils/pdfGenerator";
 
 const Index = () => {
   const { supabase } = useSupabase();
@@ -101,11 +100,7 @@ const Index = () => {
     }
   };
 
-  const handleAddLetter = () => {
-    fetchLetters();
-  };
-
-  const generatePdf = async (letter: Letter) => {
+  const handleGeneratePdf = async (letter: Letter) => {
     const { data: templateData, error: templateError } = await supabase
       .from("letter_templates")
       .select("template_html")
@@ -113,43 +108,12 @@ const Index = () => {
       .single();
 
     if (templateError || !templateData) {
-      toast.error("Gagal menemukan template surat.");
+      toast.error(`Gagal menemukan template untuk ${letter.letterType}.`);
       console.error("Template error:", templateError);
       return;
     }
 
-    let htmlContent = templateData.template_html;
-    const placeholders = {
-      "{{letter_number}}": letter.letterNumber,
-      "{{employee_name}}": letter.employeeName,
-      "{{employee_id}}": letter.employeeId,
-      "{{position}}": letter.position,
-      "{{department}}": letter.department,
-      "{{date_issued}}": letter.dateIssued,
-      "{{validity_period}}": letter.validityPeriod,
-      "{{end_date}}": letter.endDate,
-      "{{reason}}": letter.reason,
-      "{{basis}}": letter.basis,
-      "{{considerations}}": letter.considerations,
-      "{{superior_name}}": letter.superiorName,
-      "{{superior_position}}": letter.superiorPosition,
-      "{{location}}": letter.location,
-    };
-
-    for (const [key, value] of Object.entries(placeholders)) {
-      htmlContent = htmlContent.replace(new RegExp(key, "g"), value || "-");
-    }
-
-    const doc = new jsPDF();
-    doc.html(htmlContent, {
-      callback: function (doc) {
-        doc.save(`${letter.letterType}_${letter.employeeName}.pdf`);
-      },
-      x: 10,
-      y: 10,
-      width: 180,
-      windowWidth: 800,
-    });
+    generatePdfFromTemplate(letter, templateData.template_html);
   };
 
   const handleFilterChange = (filterName: string, value: any) => {
@@ -168,12 +132,7 @@ const Index = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end items-start gap-2">
-        <AddLetterDialog onLetterAdded={handleAddLetter} />
-        <ImportExport onLettersImported={fetchLetters} />
-      </div>
-
+    <div className="space-y-4 p-4">
       <Card>
         <CardHeader>
           <CardTitle>Filter Surat</CardTitle>
@@ -336,7 +295,7 @@ const Index = () => {
           <LetterTable
             letters={filteredLetters}
             onDeleteLetter={handleDeleteLetter}
-            onGeneratePdf={generatePdf}
+            onGeneratePdf={handleGeneratePdf}
           />
         </CardContent>
       </Card>

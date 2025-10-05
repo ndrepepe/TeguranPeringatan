@@ -1,9 +1,10 @@
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Home, Settings, LogOut } from "lucide-react";
+import { Home, Settings, LogOut, FilePlus2 } from "lucide-react";
 import { Route, BrowserRouter as Router, Routes, NavLink, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
 import SettingsPage from "./pages/Settings";
+import ManageLettersPage from "./pages/ManageLetters";
 import { useSupabase } from "./integrations/supabase/supabaseContext";
 import Login from "./pages/Login";
 
@@ -36,6 +37,7 @@ const App = () => {
                 <TooltipTrigger asChild>
                   <NavLink
                     to="/"
+                    end
                     className={({ isActive }) =>
                       `flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8 ${
                         isActive ? "bg-accent text-accent-foreground" : ""
@@ -43,10 +45,26 @@ const App = () => {
                     }
                   >
                     <Home className="h-5 w-5" />
-                    <span className="sr-only">Surat Karyawan</span>
+                    <span className="sr-only">Daftar Surat</span>
                   </NavLink>
                 </TooltipTrigger>
-                <TooltipContent side="right">Surat Karyawan</TooltipContent>
+                <TooltipContent side="right">Daftar Surat</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <NavLink
+                    to="/manage"
+                    className={({ isActive }) =>
+                      `flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8 ${
+                        isActive ? "bg-accent text-accent-foreground" : ""
+                      }`
+                    }
+                  >
+                    <FilePlus2 className="h-5 w-5" />
+                    <span className="sr-only">Tambah & Impor</span>
+                  </NavLink>
+                </TooltipTrigger>
+                <TooltipContent side="right">Tambah & Impor</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -83,6 +101,7 @@ const App = () => {
           <main className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/manage" element={<ManageLettersPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/login" element={<Navigate to="/" replace />} />
             </Routes>
