@@ -1,261 +1,391 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { cn } from "@/lib/utils";
-import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Department, LetterType, LetterLevel, ValidityPeriod } from "@/types/letter";
 import { supabase } from "@/integrations/supabase/client";
+import { camelToSnakeCase } from "@/lib/utils";
 import { calculateEndDate } from "@/utils/letterUtils";
 
+const formSchema = z.object({
+  letterNumber: z.string().min(1, "Nomor surat harus diisi."),
+  employeeName: z.string().min(1, "Nama karyawan harus diisi."),
+  employeeId: z.string().min(1, "ID karyawan harus diisi."),
+  position: z.string().min(1, "Jabatan harus diisi."),
+  department: z.nativeEnum(Department),
+  letterType: z.nativeEnum(LetterType),
+  level: z.nativeEnum(LetterLevel),
+  reason: z.string().min(1, "Alasan harus diisi."),
+  dateIssued: z.string().min(1, "Tanggal dikeluarkan harus diisi."),
+  validityPeriod: z.nativeEnum(ValidityPeriod),
+  endDate: z.string().min(1, "Tanggal selesai harus diisi."),
+  basis: z.string().optional(),
+  considerations: z.string().optional(),
+  superiorName: z.string().optional(),
+  superiorPosition: z.string().optional(),
+  location: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
 interface AddLetterFormProps {
-  onLetterAdded?: () => void;
+  onLetterAdded: () => void;
 }
 
 export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
-  const [formData, setFormData] = useState({
-    letterNumber: "",
-    employeeName: "",
-    employeeId: "",
-    position: "",
-    department: Department.HR,
-    letterType: LetterType.Keterangan,
-    level: LetterLevel.Normal,
-    reason: "",
-    dateIssued: new Date(),
-    validityPeriod: ValidityPeriod.Unlimited,
-    endDate: "",
-    basis: "",
-    considerations: "",
-    superiorName: "",
-    superiorPosition: "",
-    location: "",
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      letterNumber: "",
+      employeeName: "",
+      employeeId: "",
+      position: "",
+      reason: "",
+      dateIssued: "",
+      endDate: "",
+      basis: "",
+      considerations: "",
+      superiorName: "",
+      superiorPosition: "",
+      location: "",
+    },
   });
-  const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { id, value } = e.target;
-    setFormData((prev) => ({ ...prev, [id]: value }));
-  };
+  const letterType = form.watch("letterType");
+  const dateIssued = form.watch("dateIssued");
+  const validityPeriod = form.watch("validityPeriod");
 
-  const handleSelectChange = (id: string, value: string) => {
-    setFormData((prev) => {
-      const newState = { ...prev, [id]: value };
-      if (id === "dateIssued" || id === "validityPeriod") {
-        const issuedDate = id === "dateIssued" ? value : format(prev.dateIssued, "yyyy-MM-dd");
-        const period = id === "validityPeriod" ? value : prev.validityPeriod;
-        newState.endDate = calculateEndDate(issuedDate, period);
-      }
-      return newState;
-    });
-  };
+  useEffect(() => {
+    form.resetField("level", { defaultValue: undefined });
 
-  const handleDateChange = (date: Date | undefined) => {
-    if (date) {
-      setFormData((prev) => {
-        const formattedDate = format(date, "yyyy-MM-dd");
-        const newEndDate = calculateEndDate(formattedDate, prev.validityPeriod);
-        return { ...prev, dateIssued: date, endDate: newEndDate };
-      });
+    if (letterType === LetterType.REPRIMAND) {
+      form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
+    } else if (letterType === LetterType.WARNING) {
+      form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
+    } else {
+      form.resetField("validityPeriod", { defaultValue: undefined });
     }
+  }, [letterType, form]);
+
+  useEffect(() => {
+    if (dateIssued && validityPeriod) {
+      const endDate = calculateEndDate(dateIssued, validityPeriod);
+      form.setValue("endDate", endDate, { shouldValidate: true });
+    } else {
+      form.setValue("endDate", "", { shouldValidate: true });
+    }
+  }, [dateIssued, validityPeriod, form]);
+
+  const getLevelOptions = () => {
+    if (letterType === LetterType.REPRIMAND) {
+      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
+    }
+    if (letterType === LetterType.WARNING) {
+      return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
+    }
+    return [];
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    const { dateIssued, ...rest } = formData;
-    const formattedDateIssued = format(dateIssued, "yyyy-MM-dd");
-
-    const { error } = await supabase.from("letters").insert({
-      ...rest,
-      dateIssued: formattedDateIssued,
-      created_at: new Date().toISOString(), // Ensure created_at is set
-    });
+  async function onSubmit(values: FormValues) {
+    const snakeCaseValues = camelToSnakeCase(values);
+    const { error } = await supabase.from("letters").insert([snakeCaseValues]);
 
     if (error) {
       toast.error(`Gagal menambahkan surat: ${error.message}`);
     } else {
       toast.success("Surat berhasil ditambahkan!");
-      setFormData({
-        letterNumber: "",
-        employeeName: "",
-        employeeId: "",
-        position: "",
-        department: Department.HR,
-        letterType: LetterType.Keterangan,
-        level: LetterLevel.Normal,
-        reason: "",
-        dateIssued: new Date(),
-        validityPeriod: ValidityPeriod.Unlimited,
-        endDate: "",
-        basis: "",
-        considerations: "",
-        superiorName: "",
-        superiorPosition: "",
-        location: "",
-      });
-      onLetterAdded?.();
+      form.reset();
+      onLetterAdded();
     }
-    setLoading(false);
-  };
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="letterNumber">Nomor Surat</Label>
-          <Input id="letterNumber" value={formData.letterNumber} onChange={handleChange} required />
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Left Column */}
+          <div className="space-y-4">
+            <FormField
+              control={form.control}
+              name="letterNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nomor Surat</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Contoh: 001/SP/HRD/I/2024" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="employeeName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nama Karyawan</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nama lengkap karyawan" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="employeeId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>ID Karyawan</FormLabel>
+                  <FormControl>
+                    <Input placeholder="ID atau NIK karyawan" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="position"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Jabatan</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Jabatan karyawan" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="department"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Departemen</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pilih departemen" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {Object.values(Department).map((dept) => (
+                        <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="basis"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Dasar</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Dasar pembuatan surat (opsional)"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="considerations"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Menimbang dan Mengingat</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Poin-poin pertimbangan (opsional)"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-4">
+            <FormField
+              control={form.control}
+              name="letterType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Jenis Surat</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pilih jenis surat" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {Object.values(LetterType).map((type) => (
+                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="level"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tingkatan</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={!letterType}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={!letterType ? "Pilih jenis surat dulu" : "Pilih tingkatan"} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {getLevelOptions().map((level) => (
+                        <SelectItem key={level} value={level}>{level}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="reason"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Alasan</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Alasan dikeluarkannya surat"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="dateIssued"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tanggal Dikeluarkan</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="validityPeriod"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Masa Berlaku</FormLabel>
+                  <FormControl>
+                    <Input {...field} disabled placeholder="Otomatis terisi" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="endDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tanggal Selesai</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} disabled />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
-        <div>
-          <Label htmlFor="employeeName">Nama Karyawan</Label>
-          <Input id="employeeName" value={formData.employeeName} onChange={handleChange} required />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4 border-t">
+           <FormField
+              control={form.control}
+              name="superiorName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nama Atasan</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nama atasan (opsional)" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="superiorPosition"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Jabatan Atasan</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Jabatan atasan (opsional)" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lokasi Dibuat</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Lokasi pembuatan surat (opsional)" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
         </div>
-        <div>
-          <Label htmlFor="employeeId">ID Karyawan</Label>
-          <Input id="employeeId" value={formData.employeeId} onChange={handleChange} required />
-        </div>
-        <div>
-          <Label htmlFor="position">Jabatan</Label>
-          <Input id="position" value={formData.position} onChange={handleChange} required />
-        </div>
-        <div>
-          <Label htmlFor="department">Departemen</Label>
-          <Select
-            value={formData.department}
-            onValueChange={(value: Department) => handleSelectChange("department", value)}
-          >
-            <SelectTrigger id="department">
-              <SelectValue placeholder="Pilih departemen" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.values(Department).map((dept) => (
-                <SelectItem key={dept} value={dept}>
-                  {dept}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="letterType">Jenis Surat</Label>
-          <Select
-            value={formData.letterType}
-            onValueChange={(value: LetterType) => handleSelectChange("letterType", value)}
-          >
-            <SelectTrigger id="letterType">
-              <SelectValue placeholder="Pilih jenis surat" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.values(LetterType).map((type) => (
-                <SelectItem key={type} value={type}>
-                  {type}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="level">Tingkatan</Label>
-          <Select
-            value={formData.level}
-            onValueChange={(value: LetterLevel) => handleSelectChange("level", value)}
-          >
-            <SelectTrigger id="level">
-              <SelectValue placeholder="Pilih tingkatan" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.values(LetterLevel).map((level) => (
-                <SelectItem key={level} value={level}>
-                  {level}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="reason">Alasan</Label>
-          <Input id="reason" value={formData.reason} onChange={handleChange} required />
-        </div>
-        <div>
-          <Label htmlFor="dateIssued">Tanggal Dikeluarkan</Label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant={"outline"}
-                className={cn(
-                  "w-full justify-start text-left font-normal",
-                  !formData.dateIssued && "text-muted-foreground"
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {formData.dateIssued ? format(formData.dateIssued, "PPP") : <span>Pilih tanggal</span>}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <Calendar
-                mode="single"
-                selected={formData.dateIssued}
-                onSelect={handleDateChange}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
-        <div>
-          <Label htmlFor="validityPeriod">Masa Berlaku</Label>
-          <Select
-            value={formData.validityPeriod}
-            onValueChange={(value: ValidityPeriod) => handleSelectChange("validityPeriod", value)}
-          >
-            <SelectTrigger id="validityPeriod">
-              <SelectValue placeholder="Pilih masa berlaku" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.values(ValidityPeriod).map((period) => (
-                <SelectItem key={period} value={period}>
-                  {period}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="endDate">Tanggal Berakhir</Label>
-          <Input id="endDate" value={formData.endDate} readOnly disabled />
-        </div>
-        <div>
-          <Label htmlFor="basis">Dasar</Label>
-          <Textarea id="basis" value={formData.basis} onChange={handleChange} />
-        </div>
-        <div>
-          <Label htmlFor="considerations">Menimbang dan Mengingat</Label>
-          <Textarea id="considerations" value={formData.considerations} onChange={handleChange} />
-        </div>
-        <div>
-          <Label htmlFor="superiorName">Nama Atasan</Label>
-          <Input id="superiorName" value={formData.superiorName} onChange={handleChange} />
-        </div>
-        <div>
-          <Label htmlFor="superiorPosition">Jabatan Atasan</Label>
-          <Input id="superiorPosition" value={formData.superiorPosition} onChange={handleChange} />
-        </div>
-        <div>
-          <Label htmlFor="location">Lokasi Dibuat</Label>
-          <Input id="location" value={formData.location} onChange={handleChange} />
-        </div>
-      </div>
-      <Button type="submit" disabled={loading}>
-        {loading ? "Menambahkan..." : "Tambah Surat"}
-      </Button>
-    </form>
+
+        <Button type="submit">Simpan Surat</Button>
+      </form>
+    </Form>
   );
 }
