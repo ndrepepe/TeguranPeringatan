@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate, Navigate } from "react-router-dom"; // Import Navigate
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
@@ -14,24 +14,15 @@ const queryClient = new QueryClient();
 // Komponen wrapper untuk menangani pengalihan untuk rute yang dilindungi
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { session, loading } = useSupabase(); // Menggunakan status loading dari konteks
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    // Jika sesi sudah dimuat dan tidak ada sesi, alihkan ke halaman login
-    if (!loading && !session) {
-      navigate('/login', { replace: true });
-    }
-  }, [session, loading, navigate]);
 
   // Tampilkan indikator loading saat sesi Supabase sedang dimuat
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Memuat autentikasi...</div>;
   }
 
-  // Jika tidak ada sesi setelah loading selesai, berarti sudah dialihkan atau akan dialihkan.
-  // Kembalikan null atau placeholder sederhana untuk menghindari rendering anak-anak sementara.
+  // Jika tidak ada sesi setelah loading selesai, alihkan ke halaman login
   if (!session) {
-    return <div className="flex items-center justify-center min-h-screen">Mengalihkan ke login...</div>;
+    return <Navigate to="/login" replace />; // Menggunakan Navigate component
   }
 
   // Jika sesi ada dan loading selesai, render anak-anak
