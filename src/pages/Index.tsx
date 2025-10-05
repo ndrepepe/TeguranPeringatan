@@ -46,17 +46,22 @@ export default function Index() {
   const handleGenerateDocument = async (letter: Letter, format: 'word' | 'pdf') => {
     toast.info(`Mulai membuat dokumen ${format.toUpperCase()} untuk surat ${letter.letterNumber}...`);
     try {
+      console.log(`Invoking generate-document for letter ID: ${letter.id}, format: ${format}`);
       const response = await supabase.functions.invoke('generate-document', {
         body: { letterId: letter.id, format },
       });
 
+      console.log("Supabase Function Response:", response);
+
       if (response.error) {
+        console.error("Error from Supabase Function invocation:", response.error);
         throw new Error(response.error.message);
       }
 
       const { data, error: invokeError } = response;
 
       if (invokeError) {
+        console.error("Error from Supabase Function data:", invokeError);
         throw new Error(invokeError.message);
       }
 
@@ -64,8 +69,10 @@ export default function Index() {
         toast.success(`Konten dokumen ${format.toUpperCase()} berhasil dibuat!`);
         
         if (format === 'pdf') {
+          console.log("Generating PDF with processed HTML:", data.processedHtml);
           generatePdfFromTemplate(letter, data.processedHtml);
         } else if (format === 'word') {
+          console.log("Generating Word (HTML) with processed HTML:", data.processedHtml);
           const blob = new Blob([data.processedHtml], { type: 'application/msword' });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
@@ -78,6 +85,7 @@ export default function Index() {
         }
 
       } else {
+        console.error("Supabase Function returned success: false or missing processedHtml:", data);
         toast.error(`Gagal membuat dokumen ${format.toUpperCase()}: ${data?.message || 'Unknown error'}`);
       }
     } catch (error) {
