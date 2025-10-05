@@ -307,18 +307,9 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Masa Berlaku</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Pilih masa berlaku" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {Object.values(ValidityPeriod).map((period) => (
-                        <SelectItem key={period} value={period}>{period}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Input {...field} disabled placeholder="Otomatis terisi" />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
