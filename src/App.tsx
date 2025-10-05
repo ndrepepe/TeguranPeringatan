@@ -1,11 +1,26 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Home, Settings } from "lucide-react";
-import { Route, BrowserRouter as Router, Routes, NavLink } from "react-router-dom";
+import { Route, BrowserRouter as Router, Routes, NavLink, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
 import SettingsPage from "./pages/Settings";
+import { useSupabase } from "./integrations/supabase/supabaseContext";
+import Login from "./pages/Login";
 
 const App = () => {
+  const { session } = useSupabase();
+
+  if (!session) {
+    return (
+      <Router>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </Router>
+    );
+  }
+
   return (
     <TooltipProvider>
       <Toaster />
@@ -41,6 +56,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/login" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
         </div>
