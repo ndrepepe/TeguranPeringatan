@@ -23,8 +23,6 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Letter, LetterType, LetterLevel, Department, ValidityPeriod } from "@/types/letter";
-import { useEffect } from "react"; // Import useEffect
-import { calculateEndDate } from "@/utils/letterUtils"; // Import calculateEndDate
 
 const formSchema = z.object({
   letterNumber: z.string().min(1, "Nomer Surat wajib diisi"),
@@ -63,13 +61,13 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
       employeeName: "",
       employeeId: "",
       position: "",
-      department: Department.PRODUCTION,
+      department: Department.PRODUCTION, // Default ke Produksi
       letterType: LetterType.WARNING,
       level: LetterLevel.WARNING_1,
       reason: "",
-      dateIssued: new Date().toISOString().split('T')[0], // Default to current date
-      validityPeriod: ValidityPeriod.SIX_MONTHS, // Default for Warning
-      endDate: "", // Will be calculated
+      dateIssued: "",
+      validityPeriod: ValidityPeriod.THREE_MONTHS,
+      endDate: "",
       basis: "",
       considerations: "",
       superiorName: "",
@@ -77,41 +75,10 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
   });
 
   const selectedLetterType = form.watch("letterType");
-  const dateIssued = form.watch("dateIssued");
-  const validityPeriod = form.watch("validityPeriod");
-
-  // Effect to set default validity period based on letter type
-  useEffect(() => {
-    if (selectedLetterType === LetterType.REPRIMAND) {
-      form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
-    } else if (selectedLetterType === LetterType.WARNING) {
-      form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
-    }
-  }, [selectedLetterType, form]);
-
-  // Effect to calculate end date automatically
-  useEffect(() => {
-    if (dateIssued && validityPeriod) {
-      const calculatedEndDate = calculateEndDate(dateIssued, validityPeriod);
-      form.setValue("endDate", calculatedEndDate);
-    }
-  }, [dateIssued, validityPeriod, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     onAddLetter(values as Letter);
-    form.reset({
-      ...form.getValues(), // Keep current values for some fields if needed, or reset completely
-      letterNumber: "",
-      employeeName: "",
-      employeeId: "",
-      position: "",
-      reason: "",
-      dateIssued: new Date().toISOString().split('T')[0],
-      // validityPeriod and endDate will be set by effects
-      basis: "",
-      considerations: "",
-      superiorName: "",
-    });
+    form.reset();
   }
 
   return (
@@ -321,7 +288,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Masa Berlaku</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value}> {/* Use value instead of defaultValue */}
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih masa berlaku" />
@@ -346,7 +313,7 @@ export function LetterForm({ onAddLetter }: LetterFormProps) {
             <FormItem>
               <FormLabel>Tanggal Selesai</FormLabel>
               <FormControl>
-                <Input type="date" {...field} disabled /> {/* Make it disabled as it's auto-calculated */}
+                <Input type="date" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
