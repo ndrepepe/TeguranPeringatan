@@ -55,14 +55,97 @@ export function toValidityPeriod(str: string): ValidityPeriod | undefined {
 export function toDepartment(str: string): Department | undefined {
   const normalizedStr = str.toLowerCase();
   if (normalizedStr === "hrd") return Department.HRD;
-  if (normalizedStr === "keuangan") return Department.FINANCE;
+  if (normalizedStr === "finance") return Department.FINANCE;
   if (normalizedStr === "it") return Department.IT;
-  if (normalizedStr === "pemasaran") return Department.MARKETING;
-  if (normalizedStr === "operasional") return Department.OPERATIONS;
+  if (normalizedStr === "marketing") return Department.MARKETING;
+  if (normalizedStr === "operations") return Department.OPERATIONS;
   if (normalizedStr === "produksi") return Department.PRODUCTION;
   if (normalizedStr === "penerbitan") return Department.PUBLISHING;
   if (normalizedStr === "personalia dan umum") return Department.HR_GENERAL;
   return undefined;
+}
+
+// Schema untuk validasi data dari Excel
+export const excelLetterSchema = z.object({
+  "Nomer Surat": z.string().min(1, "Nomer Surat wajib diisi"),
+  "Nama Karyawan": z.string().min(1, "Nama Karyawan wajib diisi"),
+  "ID Karyawan": z.string().min(1, "ID Karyawan wajib diisi"),
+  "Jabatan": z.string().min(1, "Jabatan wajib diisi"),
+  "Departemen": z.string().transform((val, ctx) => {
+    const dept = toDepartment(val);
+    if (!dept) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Departemen tidak valid: ${val}`,
+      });
+      return z.NEVER;
+    }
+    return dept;
+  }),
+  "Jenis Surat": z.string().transform((val, ctx) => {
+    const type = toLetterType(val);
+    if (!type) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Jenis Surat tidak valid: ${val}`,
+      });
+      return z.NEVER;
+    }
+    return type;
+  }),
+  "Tingkatan": z.string().transform((val, ctx) => {
+    const level = toLetterLevel(val);
+    if (!level) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Tingkatan tidak valid: ${val}`,
+      });
+      return z.NEVER;
+    }
+    return level;
+  }),
+  "Alasan": z.string().min(1, "Alasan wajib diisi"),
+  "Tanggal Dikeluarkan": z.string().min(1, "Tanggal Dikeluarkan wajib diisi"),
+  "Masa Berlaku": z.string().transform((val, ctx) => {
+    const period = toValidityPeriod(val);
+    if (!period) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Masa Berlaku tidak valid: ${val}`,
+      });
+      return z.NEVER;
+    }
+    return period;
+  }),
+  "Tanggal Selesai": z.string().min(1, "Tanggal Selesai wajib diisi"),
+  "Dasar": z.string().optional(),
+  "Menimbang dan Mengingat": z.string().optional(),
+  "Nama Atasan": z.string().optional(),
+});
+
+// Fungsi untuk memetakan baris Excel ke objek Letter
+export function mapExcelRowToLetter(row: z.infer<typeof excelLetterSchema>): Letter {
+  const dateIssued = row["Tanggal Dikeluarkan"];
+  const validityPeriod = row["Masa Berlaku"];
+  const endDate = calculateEndDate(dateIssued, validityPeriod); // Hitung endDate
+
+  return {
+    id: crypto.randomUUID(), // Generate a new UUID for each letter
+    letterNumber: row["Nomer Surat"],
+    employeeName: row["Nama Karyawan"],
+    employeeId: row["ID Karyawan"],
+    position: row["Jabatan"],
+    department: row["Departemen"],
+    letterType: row["Jenis Surat"],
+    level: row["Tingkatan"],
+    reason: row["Alasan"],
+    dateIssued: dateIssued,
+    validityPeriod: validityPeriod,
+    endDate: endDate,
+    basis: row["Dasar"],
+    considerations: row["Menimbang dan Mengingat"],
+    superiorName: row["Nama Atasan"],
+  };
 }
 
 export const letterSchema = z.object({

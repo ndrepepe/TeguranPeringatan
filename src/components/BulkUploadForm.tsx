@@ -6,7 +6,7 @@ import { Upload } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { toast } from 'sonner';
 import { Letter } from '@/types/letter';
-import { excelLetterSchema, mapExcelRowToLetter } from '@/utils/letterUtils';
+import { excelLetterSchema, mapExcelRowToLetter } from '@/utils/letterUtils'; // Import yang benar
 import { z } from 'zod';
 
 interface BulkUploadFormProps {
