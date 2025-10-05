@@ -153,7 +153,7 @@ const DownloadTemplate = () => {
 export function ImportExport({ onLettersImported }: ImportExportProps) {
   const handleAddLetters = async (letters: Letter[]) => {
     const lettersToInsert = letters.map(letter => {
-      const { id, createdAt, ...rest } = letter;
+      const { id, created_at, ...rest } = letter;
       return camelToSnakeCase(rest);
     });
 
