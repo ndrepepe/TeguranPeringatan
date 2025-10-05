@@ -67,11 +67,17 @@ export default function Index() {
   }, []);
 
   const fetchLetters = async () => {
-    const { data, error } = await supabase.from("letters").select("*").order("created_at", { ascending: false });
+    const { data, error } = await supabase
+      .from("letters")
+      .select("*")
+      .order("created_at", { ascending: false });
+
     if (error) {
       toast.error("Gagal memuat data surat: " + error.message);
+      setLetters([]);
     } else {
-      setLetters(data.map(fromSupabase));
+      // Ensure data is not null before mapping
+      setLetters(data ? data.map(fromSupabase) : []);
     }
   };
 
