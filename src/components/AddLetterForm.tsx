@@ -50,10 +50,10 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface AddLetterFormProps {
-  onSave: () => void; // Memastikan prop ini ada
+  onLetterAdded: () => void;
 }
 
-export function AddLetterForm({ onSave }: AddLetterFormProps) {
+export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -79,10 +79,10 @@ export function AddLetterForm({ onSave }: AddLetterFormProps) {
   useEffect(() => {
     form.resetField("level", { defaultValue: undefined });
 
-    if (letterType === LetterType.Reprimand) {
-      form.setValue("validityPeriod", ValidityPeriod.ThreeMonths);
-    } else if (letterType === LetterType.Warning) {
-      form.setValue("validityPeriod", ValidityPeriod.SixMonths);
+    if (letterType === LetterType.REPRIMAND) {
+      form.setValue("validityPeriod", ValidityPeriod.THREE_MONTHS);
+    } else if (letterType === LetterType.WARNING) {
+      form.setValue("validityPeriod", ValidityPeriod.SIX_MONTHS);
     } else {
       form.resetField("validityPeriod", { defaultValue: undefined });
     }
@@ -98,11 +98,11 @@ export function AddLetterForm({ onSave }: AddLetterFormProps) {
   }, [dateIssued, validityPeriod, form]);
 
   const getLevelOptions = () => {
-    if (letterType === LetterType.Reprimand) {
-      return [LetterLevel.Reprimand1, LetterLevel.Reprimand2];
+    if (letterType === LetterType.REPRIMAND) {
+      return [LetterLevel.REPRIMAND_1, LetterLevel.REPRIMAND_2];
     }
-    if (letterType === LetterType.Warning) {
-      return [LetterLevel.Warning1, LetterLevel.Warning2, LetterLevel.Warning3];
+    if (letterType === LetterType.WARNING) {
+      return [LetterLevel.WARNING_1, LetterLevel.WARNING_2, LetterLevel.WARNING_3];
     }
     return [];
   };
@@ -116,7 +116,7 @@ export function AddLetterForm({ onSave }: AddLetterFormProps) {
     } else {
       toast.success("Surat berhasil ditambahkan!");
       form.reset();
-      onSave();
+      onLetterAdded();
     }
   }
 

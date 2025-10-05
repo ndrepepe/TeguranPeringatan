@@ -17,20 +17,18 @@ import { LetterType } from "@/types/letter";
 import RichTextEditor from "./RichTextEditor";
 
 const placeholders = [
-  "letterNumber", "employeeName", "employeeId", "position", "department",
-  "reason", "dateIssued", "validityPeriod", "endDate", "level",
-  "basis", "considerations", "superiorName", "superiorPosition", "location"
+  "letter_number", "employee_name", "employee_id", "position", "department",
+  "reason", "date_issued", "validity_period", "end_date", "level",
+  "basis", "considerations", "superior_name", "superior_position", "location"
 ];
 
 interface TemplateEditorProps {
   title: string;
   letterType: LetterType;
-  initialTemplateHtml?: string; // Menambahkan prop ini
-  onSave?: () => void; // Menambahkan prop ini
 }
 
-export function TemplateEditor({ title, letterType, initialTemplateHtml, onSave }: TemplateEditorProps) {
-  const [templateHtml, setTemplateHtml] = useState(initialTemplateHtml || "");
+export function TemplateEditor({ title, letterType }: TemplateEditorProps) {
+  const [templateHtml, setTemplateHtml] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const quillRef = useRef<ReactQuill>(null);
 
@@ -81,7 +79,6 @@ export function TemplateEditor({ title, letterType, initialTemplateHtml, onSave 
       toast.error(`Gagal menyimpan template: ${error.message}`);
     } else {
       toast.success("Template berhasil disimpan!");
-      onSave?.(); // Memanggil onSave jika disediakan
     }
     setIsLoading(false);
   };

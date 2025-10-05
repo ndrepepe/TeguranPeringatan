@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { camelToSnakeCase } from '@/lib/utils';
 
 interface ImportExportProps {
-  onImportSuccess: () => void; // Memastikan prop ini ada
+  onLettersImported: () => void;
 }
 
 // --- Komponen internal untuk logika unggah ---
@@ -99,12 +99,12 @@ const DownloadTemplate = () => {
         "Nama Karyawan": "Ruth Eliana",
         "ID Karyawan": "2023080",
         "Jabatan": "Staf Marketing",
-        "Departemen": Department.Marketing,
-        "Jenis Surat": LetterType.Warning,
-        "Tingkatan": LetterLevel.Warning1,
+        "Departemen": Department.MARKETING,
+        "Jenis Surat": LetterType.WARNING,
+        "Tingkatan": LetterLevel.WARNING_1,
         "Alasan": "Tidak masuk kerja tanpa keterangan pada tanggal 15 Januari 2024.",
         "Tanggal Dikeluarkan": "2024-01-16",
-        "Masa Berlaku": ValidityPeriod.SixMonths,
+        "Masa Berlaku": ValidityPeriod.SIX_MONTHS,
         "Tanggal Selesai": "2024-07-16",
         "Dasar": "Peraturan Perusahaan Pasal 10 Ayat 2 mengenai Kewajiban dan Tata Tertib Karyawan.",
         "Menimbang dan Mengingat": "",
@@ -117,12 +117,12 @@ const DownloadTemplate = () => {
         "Nama Karyawan": "Siti Aminah",
         "ID Karyawan": "EMP002",
         "Jabatan": "Marketing Executive",
-        "Departemen": Department.Marketing,
-        "Jenis Surat": LetterType.Reprimand,
-        "Tingkatan": LetterLevel.Reprimand1,
+        "Departemen": Department.MARKETING,
+        "Jenis Surat": LetterType.REPRIMAND,
+        "Tingkatan": LetterLevel.REPRIMAND_1,
         "Alasan": "Tidak mencapai target penjualan selama dua kuartal berturut-turut.",
         "Tanggal Dikeluarkan": "2023-11-15",
-        "Masa Berlaku": ValidityPeriod.OneMonth,
+        "Masa Berlaku": ValidityPeriod.ONE_MONTH,
         "Tanggal Selesai": "2023-12-15",
         "Dasar": "",
         "Menimbang dan Mengingat": "",
@@ -150,7 +150,7 @@ const DownloadTemplate = () => {
 };
 
 // --- Komponen utama ImportExport ---
-export function ImportExport({ onImportSuccess }: ImportExportProps) {
+export function ImportExport({ onLettersImported }: ImportExportProps) {
   const handleAddLetters = async (letters: Letter[]) => {
     const lettersToInsert = letters.map(letter => {
       const { id, createdAt, ...rest } = letter;
@@ -163,7 +163,7 @@ export function ImportExport({ onImportSuccess }: ImportExportProps) {
       toast.error(`Gagal mengunggah surat: ${error.message}`);
     } else {
       toast.success(`${letters.length} surat berhasil diimpor!`);
-      onImportSuccess();
+      onLettersImported();
     }
   };
 
