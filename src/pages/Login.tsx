@@ -17,7 +17,8 @@ const Login = () => {
   }, [session, navigate]);
 
   if (session) {
-    return null; // Jangan render Auth UI jika sudah login
+    // Return a placeholder while redirecting
+    return <div className="flex items-center justify-center min-h-screen">Mengalihkan...</div>;
   }
 
   return (

@@ -21,18 +21,36 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        navigate('/login');
+        navigate('/login', { replace: true }); // Use replace to avoid back button issues
       }
       setLoading(false);
     };
     checkSession();
-  }, [session, navigate, supabase]);
+
+    const { data: { subscription } = {} } = supabase.auth.onAuthStateChange((_event, currentSession) => {
+      if (!currentSession) {
+        navigate('/login', { replace: true });
+      }
+    });
+
+    return () => {
+      if (subscription) {
+        subscription.unsubscribe();
+      }
+    };
+  }, [navigate, supabase]);
 
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Memuat...</div>;
   }
 
-  return session ? <>{children}</> : null;
+  // If not loading and no session, it means a redirect to /login has been initiated.
+  // Return a placeholder while the redirect completes.
+  if (!session) {
+    return <div className="flex items-center justify-center min-h-screen">Mengalihkan...</div>;
+  }
+
+  return <>{children}</>;
 };
 
 const App = () => (
