@@ -1,0 +1,68 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Letter } from "@/types/letter";
+import { FileText } from "lucide-react";
+
+interface LetterTableProps {
+  letters: Letter[];
+  onGeneratePdf: (letter: Letter) => void;
+}
+
+export function LetterTable({ letters, onGeneratePdf }: LetterTableProps) {
+  return (
+    <div className="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nama Karyawan</TableHead>
+            <TableHead>ID Karyawan</TableHead>
+            <TableHead>Jenis Surat</TableHead>
+            <TableHead>Alasan</TableHead>
+            <TableHead>Tanggal</TableHead>
+            <TableHead className="text-right">Aksi</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {letters.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={6} className="h-24 text-center">
+                Belum ada surat yang dicatat.
+              </TableCell>
+            </TableRow>
+          ) : (
+            letters.map((letter) => (
+              <TableRow key={letter.id}>
+                <TableCell className="font-medium">
+                  {letter.employeeName}
+                </TableCell>
+                <TableCell>{letter.employeeId}</TableCell>
+                <TableCell>{letter.letterType}</TableCell>
+                <TableCell className="max-w-xs truncate">
+                  {letter.reason}
+                </TableCell>
+                <TableCell>{letter.dateIssued}</TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onGeneratePdf(letter)}
+                  >
+                    <FileText className="mr-2 h-4 w-4" />
+                    PDF
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
