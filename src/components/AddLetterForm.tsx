@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { Department, LetterType, LetterLevel, ValidityPeriod } from "@/types/letter";
 import { supabase } from "@/integrations/supabase/client";
 import { camelToSnakeCase } from "@/lib/utils";
+import { calculateEndDate } from "@/utils/letterUtils";
 
 const formSchema = z.object({
   letterNumber: z.string().min(1, "Nomor surat harus diisi."),
@@ -72,6 +73,8 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
   });
 
   const letterType = form.watch("letterType");
+  const dateIssued = form.watch("dateIssued");
+  const validityPeriod = form.watch("validityPeriod");
 
   useEffect(() => {
     form.resetField("level", { defaultValue: undefined });
@@ -84,6 +87,15 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
       form.resetField("validityPeriod", { defaultValue: undefined });
     }
   }, [letterType, form]);
+
+  useEffect(() => {
+    if (dateIssued && validityPeriod) {
+      const endDate = calculateEndDate(dateIssued, validityPeriod);
+      form.setValue("endDate", endDate, { shouldValidate: true });
+    } else {
+      form.setValue("endDate", "", { shouldValidate: true });
+    }
+  }, [dateIssued, validityPeriod, form]);
 
   const getLevelOptions = () => {
     if (letterType === LetterType.REPRIMAND) {
@@ -321,7 +333,7 @@ export function AddLetterForm({ onLetterAdded }: AddLetterFormProps) {
                 <FormItem>
                   <FormLabel>Tanggal Selesai</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <Input type="date" {...field} disabled />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
